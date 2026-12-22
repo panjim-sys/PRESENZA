@@ -39,7 +39,7 @@
     .scroll-list::-webkit-scrollbar-thumb,.scroll-list-lg::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
 
     /* Auth */
-    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--bl),#fff 55%,var(--bg))}
+    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:url('./bg-login.jpg') center/cover no-repeat, linear-gradient(135deg,var(--bl),#fff 55%,var(--bg))}
     .auth-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:28px;box-shadow:0 12px 32px rgba(15,23,42,.08)}
     .auth-card .nav-pills .nav-link{color:var(--mu);font-weight:700;transition:.15s}
     .auth-card .nav-pills .nav-link.active{background:var(--b)!important;color:#fff!important}
@@ -53,7 +53,7 @@
     .bn-item i{font-size:1.25rem}
     .bn-item.active{color:var(--b);background:var(--bl)}
     @media(min-width:992px){
-      body{padding-bottom:0;padding-left:250px}
+      body.has-sidebar{padding-bottom:0;padding-left:250px}
       .sidebar{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:250px;background:#fff;border-right:1px solid var(--ln);padding:20px 14px;z-index:50}
       .bottom-nav{display:none}
       .main{padding:24px}
@@ -884,12 +884,12 @@
       e.preventDefault();
       call('apiLogin',lId.value,lPw.value).then(r=>{
         if(!r||!r.ok)return showMsg((r&&r.message)||'Login gagal.','error');
-        S.u=r.user;authView.classList.add('d-none');appShell.classList.remove('d-none');init();load();
+        S.u=r.user;authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
       }).catch(err=>showMsg(err.message,'error'));
     }
     function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value,username:rUser.value,email:rEmail.value,password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value}).then(r=>showMsg(r.message));}
     function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m).then(r=>showMsg(r.message));}
-    function logout(){S.u=null;appShell.classList.add('d-none');authView.classList.remove('d-none');}
+    function logout(){S.u=null;document.body.classList.remove('has-sidebar');appShell.classList.add('d-none');authView.classList.remove('d-none');}
 
     function go(p){
       ['dash','att','rep','prof'].forEach(k=>document.getElementById('p-'+k).classList.toggle('d-none',k!==p));
