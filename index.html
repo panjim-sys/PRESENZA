@@ -142,11 +142,11 @@
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
       <div class="text-center mb-4">
-        <div id="authLogoWrap" class="d-inline-flex align-items-center justify-content-center rounded-4 mb-2 overflow-hidden border" style="width:52px;height:52px;background:#fff;color:var(--b)">
-          <i class="bi bi-fingerprint fs-2"></i>
+        <div id="authLogoWrap" class="d-flex align-items-center justify-content-center mx-auto mb-1" style="width:76px;height:68px;color:var(--b)">
+          <img src="./logo-p.png" alt="Logo PRESENZA" style="width:100%;height:100%;object-fit:contain">
         </div>
-        <h3 class="brand-title text-b mb-0">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></h3>
-        <div class="small text-muted">by Mizan Amanah</div>
+        <h3 class="brand-title text-b mb-0" style="line-height:1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></h3>
+        <div class="small text-muted" style="line-height:1.15;margin-top:2px">by Mizan Amanah</div>
       </div>
       <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-pill border">
         <li class="nav-item"><button class="nav-link active rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabLogin">Masuk</button></li>
@@ -195,8 +195,10 @@
   <div id="appShell" class="d-none">
     <aside class="sidebar">
       <div class="d-flex align-items-center gap-2 mb-4 px-2">
-        <div id="sbLogoWrap" class="rounded-3 d-flex align-items-center justify-content-center overflow-hidden border" style="width:38px;height:38px;background:#fff;color:var(--b)"><i class="bi bi-fingerprint fs-5"></i></div>
-        <div><div class="brand-title text-b fs-5 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></div><div class="small text-muted" style="font-size:.7rem" id="sbOrg">Mizan Amanah</div></div>
+        <div id="sbLogoWrap" class="rounded-3 d-flex align-items-center justify-content-center overflow-hidden" style="width:38px;height:38px;color:var(--b)">
+          <img src="./logo-p.png" alt="Logo PRESENZA" style="width:32px;height:32px;object-fit:contain">
+        </div>
+        <div><div class="brand-title text-b fs-5 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></div><div class="small text-muted" style="font-size:.7rem;line-height:1.1;margin-top:2px" id="sbOrg">Mizan Amanah</div></div>
       </div>
       <button class="sb-btn active" data-p="dash" onclick="go('dash')"><i class="bi bi-grid-fill"></i> Dashboard</button>
       <button class="sb-btn" data-p="att" onclick="go('att')"><i class="bi bi-calendar-check-fill"></i> Presensi</button>
@@ -217,7 +219,9 @@
 
     <header class="topbar">
       <div class="d-flex align-items-center gap-2 d-lg-none">
-        <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center"><i class="bi bi-fingerprint text-b fs-4"></i></span>
+        <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center" style="color:var(--b)">
+          <img src="./logo-p.png" alt="Logo PRESENZA" style="width:26px;height:26px;object-fit:contain">
+        </span>
         <span class="brand-title text-b fs-5">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></span>
       </div>
       <div class="d-none d-lg-block fw-bold" id="topTitle">Dashboard</div>
@@ -1428,17 +1432,15 @@
       return (y>0?y+' thn ':'')+m+' bln';
     }
     function applyBrandLogo(){
-      const url=S.st.logoUrl||'';
-      try{if(url)localStorage.setItem('prz_logo',url);}catch(_){}
-      const setLogo=(el,sz,icoCls)=>{
+      const url=S.st.logoUrl||'./logo-p.png';
+      try{if(S.st.logoUrl)localStorage.setItem('prz_logo',S.st.logoUrl);}catch(_){}
+      const setLogo=(el,sz)=>{
         if(!el)return;
-        el.innerHTML=url
-          ? `<img src="${url}" alt="Logo" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:8px">`
-          : `<i class="bi bi-fingerprint ${icoCls}"></i>`;
+        el.innerHTML=`<img src="${url}" alt="Logo" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:8px">`;
       };
-      setLogo(document.getElementById('authLogoWrap'),46,'fs-2');
-      setLogo(document.getElementById('sbLogoWrap'),34,'fs-5');
-      setLogo(document.getElementById('tbLogoWrap'),28,'text-b fs-4');
+      setLogo(document.getElementById('authLogoWrap'),68);
+      setLogo(document.getElementById('sbLogoWrap'),32);
+      setLogo(document.getElementById('tbLogoWrap'),26);
     }
     function drawProf(){
       const isAdm=S.u.role==='admin';
