@@ -854,7 +854,7 @@
       CUTI:{lbl:'Cuti',sub:'Cuti Tahunan',ico:'bi-calendar-range',bg:'#e0e7ff',fg:'#4338ca'},
       ALFA:{lbl:'ALFA',sub:'Tanpa Keterangan',ico:'bi-exclamation-triangle',bg:'#fff',fg:'#b91c1c'}
     };
-    const API_URL='https://script.google.com/macros/s/AKfycbx-Gm1cdFsSnTYZS7WEFHu5CadiL5hNrpQ8EGEuzYf1CH0DOWQiH-OaGl0fyEXEWxMhlg/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
+    const API_URL='https://script.google.com/macros/s/AKfycbz6rK2RkKlAL7d4jnN1ot4vROL8YNCc51orescBtZfVffmBlR9wb0eTwT8OP74m7nqwvg/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
     const call=(fn,...args)=>fetch(API_URL,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -1192,7 +1192,7 @@
           <img src="${a.photo}" alt="Foto Presensi" class="rounded-3 border w-100 mt-1" style="max-height:220px;object-fit:cover">
         </div>`:''}
       `;
-      const canDel=S.u&&S.u.role==='admin'&&String(a.id).indexOf('AUTO-')!==0;
+      const canDel=S.u&&S.u.role==='admin';
       detDelBtn.classList.toggle('d-none',!canDel);
       detDelBtn.onclick=()=>delItem('att',a.id);
       S.detModal.show();
