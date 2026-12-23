@@ -889,10 +889,24 @@
     }
     function doLogin(e){
       e.preventDefault();
-      call('apiLogin',lId.value,lPw.value).then(r=>{
-        if(!r||!r.ok)return showMsg((r&&r.message)||'Login gagal.','error');
-        S.u=r.user;authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
-      }).catch(err=>showMsg(err.message,'error'));
+      if(!navigator.geolocation){
+        return showMsg('Perangkat tidak mendukung GPS/Lokasi. Tidak dapat melanjutkan login.','error');
+      }
+      const btn=e.target.querySelector('button[type="submit"], button:not([type])');
+      if(btn){btn.disabled=true;btn.dataset.orig=btn.textContent;btn.textContent='Memeriksa GPS...';}
+      const resetBtn=()=>{if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||'Masuk';}};
+
+      navigator.geolocation.getCurrentPosition(pos=>{
+        S.gps={lat:pos.coords.latitude.toFixed(6),lng:pos.coords.longitude.toFixed(6)};
+        call('apiLogin',lId.value,lPw.value).then(r=>{
+          resetBtn();
+          if(!r||!r.ok)return showMsg((r&&r.message)||'Login gagal.','error');
+          S.u=r.user;authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
+        }).catch(err=>{resetBtn();showMsg(err.message,'error');});
+      },()=>{
+        resetBtn();
+        showMsg('GPS perangkat belum aktif atau izin lokasi ditolak. Silakan aktifkan GPS terlebih dahulu sebelum login.','error');
+      },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
     }
     function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value,username:rUser.value,email:rEmail.value,password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value}).then(r=>showMsg(r.message));}
     function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m).then(r=>showMsg(r.message));}
@@ -982,6 +996,12 @@
     }
 
     function startStCam(){
+      const isMobile=/Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(window.matchMedia('(max-width:767px)').matches&&'ontouchstart' in window);
+      if(isMobile){
+        stopStCam();
+        stMPhotoStatus.textContent='Membuka kamera HP...';
+        return document.getElementById('stMPhotoFile').click();
+      }
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
         stMPhotoStatus.textContent='Browser tidak mendukung live camera, membuka kamera/file...';
         return document.getElementById('stMPhotoFile').click();
