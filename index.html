@@ -23,7 +23,8 @@
     [data-theme="purple"]{--b:#6d28d9;--bd:#5b21b6;--bl:#ede9fe;--bs:rgba(109,40,217,.14);}
     [data-theme="rose"]{--b:#db2777;--bd:#be185d;--bl:#fce7f3;--bs:rgba(219,39,119,.14);}
     *{box-sizing:border-box}
-    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);margin:0;padding-bottom:84px}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);margin:0;padding-bottom:0}
+    body.has-sidebar{padding-bottom:84px}
     .brand-title{font-family:'Montserrat',sans-serif;font-weight:800;letter-spacing:.03em;display:inline-flex;align-items:baseline}
     .brand-title .a-nocross{display:inline-block;height:.70em;width:.82em;margin-left:.01em;fill:currentColor;vertical-align:baseline;transform:translateY(.01em)}
     .top-clock{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.98rem;font-variant-numeric:tabular-nums;background:var(--card);border:1px solid var(--ln);padding:6px 12px;border-radius:999px;color:var(--tx);box-shadow:0 2px 6px rgba(15,23,42,.04)}
@@ -39,8 +40,8 @@
     .scroll-list::-webkit-scrollbar-thumb,.scroll-list-lg::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
 
     /* Auth */
-    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:url('./bg-login.jpg') center/cover no-repeat, linear-gradient(135deg,var(--bl),#fff 55%,var(--bg))}
-    .auth-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:28px;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+    .auth-wrap{position:fixed;inset:0;height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:24px;background:url('./bg-login.jpg') center/cover no-repeat, linear-gradient(135deg,var(--bl),#fff 55%,var(--bg))}
+    .auth-card{width:100%;max-width:440px;height:100%;max-height:100%;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:32px 28px 24px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
     .auth-card .nav-pills .nav-link{color:var(--mu);font-weight:700;transition:.15s}
     .auth-card .nav-pills .nav-link.active{background:var(--b)!important;color:#fff!important}
 
@@ -141,48 +142,50 @@
   <!-- AUTH VIEW -->
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
-      <div class="text-center mb-4">
+      <div class="text-center pt-5">
         <div id="authLogoWrap" class="d-flex align-items-center justify-content-center mx-auto mb-1" style="width:76px;height:68px;color:var(--b)">
           <img src="./logo-p.png" alt="Logo PRESENZA" style="width:100%;height:100%;object-fit:contain">
         </div>
         <h3 class="brand-title text-b mb-0" style="line-height:1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></h3>
         <div class="small text-muted" style="line-height:1.15;margin-top:2px">by Mizan Amanah</div>
       </div>
-      <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-pill border">
-        <li class="nav-item"><button class="nav-link active rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabLogin">Masuk</button></li>
-        <li class="nav-item"><button class="nav-link rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabReg">Daftar</button></li>
-      </ul>
-      <div class="tab-content">
-        <form id="tabLogin" class="tab-pane fade show active" onsubmit="doLogin(event)">
-          <div class="mb-2"><label class="form-label small fw-semibold">Username / Email</label><input id="lId" class="form-control rounded-3" placeholder="admin" required></div>
-          <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi</label><input id="lPw" type="password" class="form-control rounded-3" placeholder="1234" required></div>
-          <button class="btn btn-b w-100 rounded-pill py-2 mb-2">Masuk</button>
-          <div class="text-center"><button type="button" class="btn btn-link btn-sm text-decoration-none text-muted" onclick="doReset()">Lupa kata sandi?</button></div>
-        </form>
-        <form id="tabReg" class="tab-pane fade" onsubmit="doReg(event)">
-          <div class="mb-2"><input id="rName" class="form-control rounded-3" placeholder="Nama Lengkap" required></div>
-          <div class="row g-2 mb-2">
-            <div class="col-6"><input id="rUser" class="form-control rounded-3" placeholder="Username" required></div>
-            <div class="col-6"><input id="rEmail" type="email" class="form-control rounded-3" placeholder="Email" required></div>
-          </div>
-          <div class="mb-2"><input id="rPw" type="password" class="form-control rounded-3" placeholder="Kata Sandi" required></div>
-          <div class="row g-2 mb-2">
-            <div class="col-6">
-              <select id="rDir" class="form-select rounded-3" required>
-                <option value="">Pilih Direktorat</option>
-              </select>
+      <div class="my-3">
+        <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-pill border">
+          <li class="nav-item"><button class="nav-link active rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabLogin">Masuk</button></li>
+          <li class="nav-item"><button class="nav-link rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabReg">Daftar</button></li>
+        </ul>
+        <div class="tab-content">
+          <form id="tabLogin" class="tab-pane fade show active" onsubmit="doLogin(event)">
+            <div class="mb-2"><label class="form-label small fw-semibold">Username / Email</label><input id="lId" class="form-control rounded-3" placeholder="admin" required></div>
+            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi</label><input id="lPw" type="password" class="form-control rounded-3" placeholder="1234" required></div>
+            <button class="btn btn-b w-100 rounded-pill py-2 mb-2">Masuk</button>
+            <div class="text-center"><button type="button" class="btn btn-link btn-sm text-decoration-none text-muted" onclick="doReset()">Lupa kata sandi?</button></div>
+          </form>
+          <form id="tabReg" class="tab-pane fade" onsubmit="doReg(event)">
+            <div class="mb-2"><input id="rName" class="form-control rounded-3" placeholder="Nama Lengkap" required></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><input id="rUser" class="form-control rounded-3" placeholder="Username" required></div>
+              <div class="col-6"><input id="rEmail" type="email" class="form-control rounded-3" placeholder="Email" required></div>
             </div>
-            <div class="col-6">
-              <select id="rPos" class="form-select rounded-3" required>
-                <option value="">Pilih Jabatan</option>
-              </select>
+            <div class="mb-2"><input id="rPw" type="password" class="form-control rounded-3" placeholder="Kata Sandi" required></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <select id="rDir" class="form-select rounded-3" required>
+                  <option value="">Pilih Direktorat</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <select id="rPos" class="form-select rounded-3" required>
+                  <option value="">Pilih Jabatan</option>
+                </select>
+              </div>
             </div>
-          </div>
-          <input id="rPosD" class="form-control rounded-3 mb-3" placeholder="Detail Jabatan">
-          <button class="btn btn-b w-100 rounded-pill py-2">Buat Akun</button>
-        </form>
+            <input id="rPosD" class="form-control rounded-3 mb-3" placeholder="Detail Jabatan">
+            <button class="btn btn-b w-100 rounded-pill py-2">Buat Akun</button>
+          </form>
+        </div>
       </div>
-      <div class="mt-4 pt-3 border-top text-center">
+      <div class="pt-3 pb-4 border-top text-center">
         <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-4 mb-2" onclick="installApp()">
           <i class="bi bi-download me-1"></i>Install Aplikasi
         </button>
