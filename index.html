@@ -266,7 +266,7 @@
         </div>
 
         <input type="hidden" id="dStatus" value="WFO">
-        <div class="card-ui p-3 mb-3">
+        <div id="stPickWrap" class="card-ui p-3 mb-3 d-none">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold mb-0">Pilih Tipe Presensi</h6>
             <span class="badge bg-light text-muted border rounded-pill">1x / hari</span>
@@ -350,7 +350,20 @@
               <div class="col-6"><label class="form-label small">Mulai</label><input id="cS" type="date" class="form-control rounded-3" required></div>
               <div class="col-6"><label class="form-label small">Selesai</label><input id="cE" type="date" class="form-control rounded-3" required></div>
             </div>
-            <textarea id="cR" class="form-control rounded-3 mb-3" rows="2" placeholder="Alasan cuti..." required></textarea>
+            <textarea id="cR" class="form-control rounded-3 mb-2" rows="2" placeholder="Alasan cuti..." required></textarea>
+            <div class="p-2 px-3 rounded-3 border bg-light mb-3">
+              <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
+                <input id="cFormChkDone" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkNot.checked=false;cAjukanBtn.classList.add('d-none');}">
+                <span>Sudah isi form cuti</span>
+              </label>
+              <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
+                  <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkDone.checked=false;}cAjukanBtn.classList.toggle('d-none',!this.checked)">
+                  <span>Belum</span>
+                </label>
+                <button type="button" id="cAjukanBtn" class="btn btn-b btn-sm rounded-pill px-3 py-1 d-none" onclick="showMsg('Silakan lengkapi form cuti terlebih dahulu sebelum mengirim.')">Ajukan</button>
+              </div>
+            </div>
             <button class="btn btn-b rounded-pill px-4">Kirim Cuti</button>
           </form>
           <div class="card-ui p-3 mb-3"><h6 class="fw-bold mb-2">Riwayat Cuti</h6><div id="cHist"></div></div>
@@ -370,6 +383,7 @@
               <div class="text-start">
                 <div class="brand-title text-b fs-4 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></div>
                 <div class="small text-muted fw-semibold" id="printOrgName">Mizan Amanah</div>
+                <div class="small text-muted" id="printKopAddr" style="font-size:.72rem"></div>
               </div>
             </div>
             <div class="text-end">
@@ -474,9 +488,13 @@
           </div>
           <div class="col-lg-9">
             <div class="card-ui print-plain p-3 h-100">
-              <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h6 class="fw-bold mb-0">Detail Presensi</h6>
-                <span class="small text-muted" id="repCount">0 data</span>
+                <div class="d-flex align-items-center gap-2 no-print">
+                  <input id="repSearch" list="repUserSuggestions" class="form-control form-control-sm rounded-pill px-3" style="width:200px" placeholder="Cari nama / inisial..." oninput="drawRep()">
+                  <datalist id="repUserSuggestions"></datalist>
+                  <span class="small text-muted text-nowrap" id="repCount">0 data</span>
+                </div>
               </div>
               <div class="table-responsive scroll-list-lg">
                 <table class="table table-hover table-sm align-middle mb-0">
@@ -789,12 +807,16 @@
           </div>
 
           <div id="stMFormWrap" class="d-none p-2 px-3 rounded-3 border bg-light mb-2">
+            <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
+              <input id="stMFormChk" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){stMFormChkNot.checked=false;stMAjukanBtn.classList.add('d-none');}">
+              <span id="stMFormLbl">Sudah isi form</span>
+            </label>
             <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
               <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
-                <input id="stMFormChk" class="form-check-input mt-0" type="checkbox">
-                <span>Sudah isi form izin/cuti atau Dinas</span>
+                <input id="stMFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){stMFormChk.checked=false;}stMAjukanBtn.classList.toggle('d-none',!this.checked)">
+                <span>Belum</span>
               </label>
-              <button type="button" class="btn btn-b btn-sm rounded-pill px-3 py-1" onclick="goAjukanFromModal()">Ajukan</button>
+              <button type="button" id="stMAjukanBtn" class="btn btn-b btn-sm rounded-pill px-3 py-1 d-none" onclick="goAjukanFromModal()">Ajukan</button>
             </div>
           </div>
         </div>
@@ -806,11 +828,12 @@
     </div>
   </div>
 
+  <!-- SCRIPT -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:''};
-    const POS_LIST=['Direksi Utama','Direksi','Manajer','Supervisor','Staff'];
-    const DIR_LIST=['Direksi','Direktorat HR','Direktorat SPI','Direktorat Operasional','Direktorat Prodis','Direktorat Fundraising'];
+    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null};
+    const POS_LIST=['Manajer','Supervisor','Staff','Amil','Admin','Driver','Security'];
+    const DIR_LIST=['Direktorat HR','Direktorat Operasional','Direktorat Keuangan','Direktorat Program','Direktorat Marketing'];
     function fillOrgSelects(){
       const opt=(arr,ph)=>`<option value="">${ph}</option>`+arr.map(v=>`<option value="${v}">${v}</option>`).join('');
       if(document.getElementById('rPos'))rPos.innerHTML=opt(POS_LIST,'Pilih Jabatan');
@@ -970,9 +993,14 @@
       stMNote.placeholder=isSakit?'Tuliskan keluhan atau keterangan sakit...':'Tuliskan lokasi atau aktivitas tugas...';
       stMPhotoLbl.textContent=isFormType?'Foto Surat':(isSakit?'Foto Surat Dokter (opsional)':'Foto');
       stMFormWrap.classList.toggle('d-none',!isFormType);
+      if(isFormType){
+        stMFormLbl.textContent=k==='DINAS_LUAR'?'Sudah isi form Dinas':'Sudah isi form Izin/cuti';
+      }
 
       stMNote.value=S.stData.notes||'';
       stMFormChk.checked=!!S.stData.formDone;
+      stMFormChkNot.checked=false;
+      stMAjukanBtn.classList.add('d-none');
       stMPhotoFile.value='';
       stopStCam();
       if(S.stData.photo){
@@ -1075,7 +1103,7 @@
       S.stData.notes=stMNote.value.trim();
       S.stData.formDone=stMFormChk.checked;
       if(S.stModal)S.stModal.hide();
-      showMsg('Data presensi '+dStatus.value+' tersimpan. Silakan tekan Absen Masuk.','success');
+      attend('IN');
     }
 
     function load(){
@@ -1090,14 +1118,21 @@
     function myToday(){return S.att.find(a=>a.userId===S.u.id&&a.date===S.today&&a.status!=='ALFA'&&a.checkIn);}
     function heroAction(){
       const rec=myToday();
-      if(!rec)return attend('IN');
+      if(!rec){
+        const wrap=document.getElementById('stPickWrap');
+        if(wrap){
+          wrap.classList.remove('d-none');
+          wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+        }
+        return;
+      }
       if(!rec.checkOut){if(!S.outModal)S.outModal=new bootstrap.Modal(outModal);S.outModal.show();}
     }
     function confirmOut(){if(S.outModal)S.outModal.hide();attend('OUT');}
     function attend(mode){
       const extraNote=[S.stData.notes,S.stData.formDone?'(Sudah isi form)':''].filter(Boolean).join(' ');
       call('apiAttend',{userId:S.u.id,username:S.u.username,mode,status:dStatus.value,lat:S.gps?.lat||'',lng:S.gps?.lng||'',addr:S.gps?`${S.gps.lat},${S.gps.lng}`:'-',notes:extraNote})
-        .then(r=>{showMsg(r.message);if(r.ok)S.stData={notes:'',photo:'',formDone:false};load();}).catch(e=>showMsg(e.message,'error'));
+        .then(r=>{showMsg(r.message);if(r.ok){S.stData={notes:'',photo:'',formDone:false};if(document.getElementById('stPickWrap'))stPickWrap.classList.add('d-none');}load();}).catch(e=>showMsg(e.message,'error'));
     }
 
     function recHtml(a){
@@ -1204,17 +1239,20 @@
 
       const rec=myToday();
       const setBtn=(el,txt,dis)=>{if(!el)return;el.textContent=txt;el.disabled=dis;};
+      const pickWrap=document.getElementById('stPickWrap');
       if(!rec){
         heroStatus.innerHTML='Status: <b>Belum Absen</b>';
-        heroTimeInfo.textContent='Silakan pilih tipe presensi lalu tekan Absen Masuk.';
+        heroTimeInfo.textContent='Tekan Absen Masuk untuk memilih tipe presensi.';
         setBtn(btnHeroAct,'Absen Masuk',false);
         setBtn(document.getElementById('btnAttAct'),'Absen Masuk',false);
       }else if(!rec.checkOut){
+        if(pickWrap)pickWrap.classList.add('d-none');
         heroStatus.innerHTML=`Status: <b>${rec.status}</b> (${rec.late?'Telat':'Tepat Waktu'})`;
         heroTimeInfo.textContent=`Masuk: ${rec.checkIn}`;
         setBtn(btnHeroAct,'Absen Pulang',false);
         setBtn(document.getElementById('btnAttAct'),'Absen Pulang',false);
       }else{
+        if(pickWrap)pickWrap.classList.add('d-none');
         heroStatus.innerHTML=`Status: <b>${rec.status}</b> • Selesai`;
         heroTimeInfo.textContent=`Masuk: ${rec.checkIn} • Pulang: ${rec.checkOut}`;
         setBtn(btnHeroAct,'Sudah Absen Pulang',true);
@@ -1326,12 +1364,14 @@
 
     function getFilteredRep(){
       const uid=repUser.value, pos=repPos.value, dir=repDir.value, st=repSt.value;
+      const q=(document.getElementById('repSearch')?repSearch.value:'').trim().toLowerCase();
       return S.att.filter(a=>{
         const u=S.users.find(x=>x.id===a.userId)||{};
         if(uid && a.userId!==uid) return false;
         if(pos && (u.pos||'')!==pos) return false;
         if(dir && (u.dir||'')!==dir) return false;
         if(st && a.status!==st) return false;
+        if(q && !String(u.name||a.username||'').toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -1339,6 +1379,9 @@
     function drawRep(){
       const curUser=repUser.value, curPos=repPos.value, curDir=repDir.value;
       repUser.innerHTML='<option value="">Semua</option>'+S.users.map(u=>`<option value="${u.id}" ${u.id===curUser?'selected':''}>${u.name}</option>`).join('');
+      if(document.getElementById('repUserSuggestions')){
+        repUserSuggestions.innerHTML=S.users.map(u=>`<option value="${u.name}"></option>`).join('');
+      }
       repPos.value=curPos;
       repDir.value=curDir;
 
@@ -1361,6 +1404,7 @@
       repCount.textContent=rows.length+' data';
 
       if(document.getElementById('printOrgName'))printOrgName.textContent=S.st.orgName||'Mizan Amanah';
+      if(document.getElementById('printKopAddr'))printKopAddr.textContent=S.st.letterheadUrl||'';
       if(document.getElementById('printPeriod'))printPeriod.textContent=`Periode: ${fmtD(repS.value)} s/d ${fmtD(repE.value)}`;
       if(document.getElementById('printLogoImg')&&document.getElementById('printLogoIco')){
         if(S.st.logoUrl){
@@ -1412,8 +1456,36 @@
 
     /* PROFIL & MODAL POP-UP */
     function openProfModal(id){
+      if(id==='editModal'&&S.u){
+        S.editTargetId=S.u.id;
+        fillEditForm(S.u);
+      }
       if(!S.profModals[id])S.profModals[id]=new bootstrap.Modal(document.getElementById(id));
       S.profModals[id].show();
+    }
+    function fillEditForm(u){
+      eName.value=u.name||'';eEmail.value=u.email||'';eUser.value=u.username||'';
+      eNik.value=u.nik||'';ePosD.value=u.posDetail||'';
+      eDir.value=u.dir||'';ePos.value=u.pos||'';
+      eJoin.value=u.joinDate||'';eMar.value=u.marital||'Belum Menikah';eCh.value=u.children||0;
+      S.tmpAvatar='';eAvatarFile.value='';
+    }
+    function openEditMember(uid){
+      if(!S.u||S.u.role!=='admin')return;
+      const u=S.users.find(x=>x.id===uid);
+      if(!u)return;
+      S.editTargetId=u.id;
+      fillEditForm(u);
+      hideProfModal('usrModal');
+      if(!S.profModals.editModal)S.profModals.editModal=new bootstrap.Modal(document.getElementById('editModal'));
+      S.profModals.editModal.show();
+    }
+    function deleteMember(uid){
+      if(!S.u||S.u.role!=='admin')return;
+      call('apiDeleteUser',uid).then(r=>{
+        showMsg(r.message,r.ok?'success':'error');
+        if(r.ok)load();
+      }).catch(err=>showMsg(err.message,'error'));
     }
     function hideProfModal(id){
       if(S.profModals[id])S.profModals[id].hide();
@@ -1495,15 +1567,20 @@
         sKop.value=S.st.letterheadUrl||'';S.tmpLogo='';sLogoFile.value='';
         usrList.innerHTML=S.users.map(u=>`<div class="rec-item">
           <div><div class="fw-bold small">${u.name} (${u.username})</div><div class="text-muted" style="font-size:.72rem">${u.pos} • ${u.active?'Aktif':'Nonaktif'}</div></div>
-          <button class="btn btn-sm ${u.active?'btn-outline-danger':'btn-outline-success'} rounded-pill" onclick="call('apiToggleUser','${u.id}').then(r=>{showMsg(r.message);load();})">${u.active?'Nonaktifkan':'Aktifkan'}</button>
+          <div class="d-flex gap-1 flex-shrink-0">
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Edit" onclick="openEditMember('${u.id}')"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm ${u.active?'btn-outline-warning':'btn-outline-success'} rounded-pill px-2" onclick="call('apiToggleUser','${u.id}').then(r=>{showMsg(r.message);load();})">${u.active?'Nonaktifkan':'Aktifkan'}</button>
+            <button class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Hapus" onclick="deleteMember('${u.id}')"><i class="bi bi-trash3"></i></button>
+          </div>
         </div>`).join('');
       }
     }
     function saveProf(e){
       e.preventDefault();
-      const p={userId:S.u.id,name:eName.value,email:eEmail.value,username:eUser.value,nik:eNik.value,dir:eDir.value,pos:ePos.value,posDetail:ePosD.value,joinDate:eJoin.value,marital:eMar.value,children:eCh.value};
+      const targetId=S.editTargetId||S.u.id;
+      const p={userId:targetId,name:eName.value,email:eEmail.value,username:eUser.value,nik:eNik.value,dir:eDir.value,pos:ePos.value,posDetail:ePosD.value,joinDate:eJoin.value,marital:eMar.value,children:eCh.value};
       if(S.tmpAvatar)p.avatar=S.tmpAvatar;
-      call('apiSaveProfile',p).then(r=>{hideProfModal('editModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
+      call('apiSaveProfile',p).then(r=>{S.editTargetId=null;hideProfModal('editModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
     }
     function savePw(e){
       e.preventDefault();
