@@ -137,6 +137,7 @@
       .sticky-top{position:static!important}
       .badge-alfa{animation:none!important;opacity:1!important}
       .col-lg-3,.col-lg-9{width:100%!important;flex:0 0 100%!important;max-width:100%!important;margin-bottom:16px}
+      canvas{max-width:100%!important;height:auto!important}
     }
   </style>
 </head>
@@ -321,17 +322,18 @@
       <section id="p-att" class="d-none">
         <div class="seg-tabs mb-3">
           <button type="button" class="seg-btn active" onclick="attTab('h',this)">Harian</button>
-          <button type="button" class="seg-btn" onclick="attTab('i',this)">Izin</button>
-          <button type="button" class="seg-btn" onclick="attTab('c',this)">Cuti</button>
+          <button type="button" class="seg-btn" onclick="attTab('i',this)">Izin (H-1)</button>
+          <button type="button" class="seg-btn" onclick="attTab('c',this)">Cuti (H-3)</button>
         </div>
 
         <div id="at-h">
-          <div class="card-ui p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="status-hero mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <div class="fw-bold small" id="aSched">Jadwal: 08:30 - 16:30</div>
-              <div class="text-muted" style="font-size:.75rem">Waktu saat ini: <span id="aClock" style="font-family:'JetBrains Mono',monospace">--:--:--</span></div>
+              <h5 class="fw-bold mb-1">Presensi Hari ini</h5>
+              <div class="small opacity-90 mb-1" id="aSched">Jadwal: 08:30 - 16:30</div>
+              <div class="fw-bold fs-4" id="aClock" style="font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums">--:--:--</div>
             </div>
-            <button id="btnAttAct" class="btn btn-b btn-sm rounded-pill px-4" onclick="heroAction()">Absen Masuk</button>
+            <button id="btnAttAct" class="btn btn-hero" onclick="heroAction()">Absen Masuk</button>
           </div>
           <div class="card-ui p-3">
             <h6 class="fw-bold mb-2">Riwayat Presensi Saya</h6>
