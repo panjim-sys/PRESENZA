@@ -146,7 +146,7 @@
         display: block !important;
         width: 100% !important;
         height: auto !important;
-        max-height: 220px !important;
+        max-height: 175px !important;
         object-fit: contain !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -158,6 +158,13 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
+      /* Rapikan jarak antar baris di halaman 1 cetak agar Pie Chart tidak meluber ke halaman 2 */
+      #p-rep .row {
+        margin-bottom: 6px !important;
+      }
+      #p-rep .card-ui {
+        padding: 10px 12px !important;
+      }
       /* Lepas batas tinggi & scroll pada Ringkasan Status (.scroll-list / #repSumList) */
       #p-rep .card-ui,
       #p-rep .scroll-list,
@@ -168,7 +175,15 @@
         max-height: none !important;
         overflow: visible !important;
       }
-      /* Hapus border & shadow kartu Detail Presensi (card-ui) agar clean saat cetak */
+      /* Hapus border & shadow kartu Detail Presensi (card-ui) dan lepas batas tinggi/overflow agar baris tidak terpotong */
+      #p-rep #repDetailCard,
+      #p-rep #repDetailCard *,
+      #p-rep .card-ui:has(table),
+      #p-rep .table-responsive {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
       #p-rep #repDetailCard,
       #p-rep .card-ui:has(table),
       #p-rep .table-responsive {
