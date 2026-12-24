@@ -392,12 +392,58 @@
 
       <!-- LAPORAN -->
       <section id="p-rep" class="d-none">
-        <div class="print-only text-center mb-3 pb-2 border-bottom">
-          <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
-            <img id="printLogoImg" src="" alt="Logo" class="d-none" style="width:36px;height:36px;object-fit:contain">
-            <i id="printLogoIco" class="bi bi-building fs-3 text-b"></i>
-            <h4 class="fw-bold mb-0" id="printOrgName">Mizan Amanah</h4>
+        <div class="print-only mb-3 pb-2" style="border-bottom:2px solid #0f172a">
+          <div class="d-flex justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <img id="printLogoImg" src="" alt="Logo" class="d-none" style="height:56px;width:auto;max-width:120px;object-fit:contain">
+              <i id="printLogoIco" class="bi bi-building fs-1 text-b"></i>
+              <div>
+                <h4 class="brand-title text-b mb-0 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></h4>
+                <div class="small fw-semibold text-muted" style="line-height:1.25">by <span id="printOrgName">Mizan Amanah</span></div>
+                <div class="text-muted" style="font-size:.72rem" id="printKopAddr"></div>
+              </div>
+            </div>
+            <div class="text-end">
+              <h5 class="fw-bold mb-1" style="line-height:1.2;color:#0f172a">LAPORAN REKAPITULASI<br>ABSENSI</h5>
+              <div class="small text-muted" id="printPeriod">Periode: -</div>
+            </div>
           </div>
+        </div>
+
+        <div class="card-ui p-3 mb-3 no-print">
+          <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold mb-1">Periode</label>
+              <select id="repMode" class="form-select form-select-sm rounded-3" onchange="setRepMode()">
+                <option value="bulanan">Bulanan</option>
+                <option value="mingguan">Mingguan</option>
+                <option value="harian">Harian</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Dari</label><input id="repS" type="date" class="form-control form-control-sm rounded-3" onchange="load()"></div>
+            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Sampai</label><input id="repE" type="date" class="form-control form-control-sm rounded-3" onchange="load()"></div>
+            <div id="repUserWrap" class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Pengguna</label><select id="repUser" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Jabatan</label><select id="repPos" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Direktorat</label><select id="repDir" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Status</label>
+              <select id="repSt" class="form-select form-select-sm rounded-3" onchange="drawRep()">
+                <option value="">Semua</option><option value="WFO">WFO</option><option value="WFH">WFH</option><option value="WFA">WFA</option><option value="DINAS_LUAR">Dinas Luar</option><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="ALFA">Alfa</option>
+              </select>
+            </div>
+            <div class="col-12 d-flex gap-2 justify-content-end pt-2 border-top mt-2">
+              <button type="button" class="btn btn-b btn-sm rounded-pill px-3" onclick="load()"><i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang</button>
+              <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="exportXls()"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Total Jam</div><div class="fw-bold fs-4 text-b" id="repKpiJam" style="font-family:'JetBrains Mono',monospace">0.0 Jam</div></div></div>
+          <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Hadir (Tepat / Telat)</div><div class="fw-bold fs-4" style="font-family:'JetBrains Mono',monospace"><span class="text-success" id="repKpiTepat">0</span> <span class="text-muted fw-normal">/</span> <span class="text-danger" id="repKpiTelat">0</span></div></div></div>
+          <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Izin / Sakit / Cuti</div><div class="fw-bold fs-4" id="repKpiIsc" style="font-family:'JetBrains Mono',monospace">0/0/0</div></div></div>
+          <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Alfa</div><div class="fw-bold fs-4 text-danger" id="repKpiAlfa" style="font-family:'JetBrains Mono',monospace">0</div></div></div>
+        </div>
           <div class="small text-muted" id="printKopAddr"></div>
           <div class="small fw-semibold mt-1" id="printPeriod">Periode: -</div>
         </div>
@@ -921,6 +967,7 @@
       document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
       const names={dash:'Dashboard',att:'Presensi',rep:'Laporan',prof:'Profil'};
       topTitle.textContent=names[p]||'Dashboard';
+      if(p==='rep') setTimeout(()=>drawRep(),50);
     }
     function attTab(k,btn){
       ['h','i','c'].forEach(x=>document.getElementById('at-'+x).classList.toggle('d-none',x!==k));
