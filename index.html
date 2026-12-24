@@ -125,7 +125,20 @@
     .print-only{display:none}
     @media print {
   @page {
-    html,
+    size: A4 portrait;
+    margin: 7mm 9mm;
+  }
+
+  /* Paksa warna latar tetap tercetak saat Print / Save as PDF */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Paksa seluruh halaman cetak berlatar putih bersih dari awal sampai akhir */
+  html,
   body,
   main,
   .main,
@@ -136,15 +149,6 @@
   #repDetailCard tbody {
     background: #ffffff !important;
     background-color: #ffffff !important;
-  }
-    size: A4 portrait;
-    margin: 7mm 9mm;
-  }
-
-  /* Paksa warna latar tetap tercetak saat Print / Save as PDF */
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
   }
 
   /* Sembunyikan elemen non-cetak & utilitas print */
@@ -175,7 +179,7 @@
     overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #fff !important;
+    background: #ffffff !important;
     box-shadow: none !important;
   }
 
@@ -222,7 +226,7 @@
     page-break-inside: avoid !important;
   }
 
-  /* Tata letak 2 grafik berdampingan (kanan-kiri) bila terbungkus .print-charts-row atau :has() */
+  /* Tata letak 2 grafik berdampingan (kanan-kiri) */
   #p-rep .print-charts-row,
   #p-rep .row:has(#repTrendChart),
   #p-rep .row:has(#repPieChart) {
@@ -280,29 +284,30 @@
     border-radius: 0 !important;
     outline: 0 !important;
     box-shadow: none !important;
-    background: transparent !important;
+    background: #ffffff !important;
     padding: 0 !important;
   }
 
   #repDetailCard .table-responsive {
     border: 0 !important;
-    border-radius: 8px !important;
+    border-radius: 0 !important;
     padding: 0 !important;
-    background: transparent !important;
+    background: #ffffff !important;
   }
 
-  /* === DISINI SISIPANNYA: warna latar khusus bagian di bawah judul Detail Presensi === */
+  /* Warna latar khusus header kolom Detail Presensi saja */
   #repDetailCard thead th,
   #p-rep table thead th {
-    background-color: #fee2e2 !important; /* merah lembut khas PRESENZA; ganti #f1f5f9 jika mau abu tipis */
+    background-color: #fee2e2 !important;
     color: #0f172a !important;
     border-bottom: 1.5px solid #fca5a5 !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
   }
 
-  #repDetailCard tbody td {
-    background-color: transparent !important;
+  #repDetailCard tbody td,
+  #p-rep table tbody td {
+    background-color: #ffffff !important;
   }
 
   #p-rep thead {
