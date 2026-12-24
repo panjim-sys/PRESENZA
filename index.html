@@ -126,13 +126,14 @@
     @media print {
   @page {
     size: A4 portrait;
-    margin: 8mm 10mm;
+    margin: 7mm 9mm;
   }
 
-  /* Sembunyikan elemen non-cetak & utilitas Bootstrap print */
+  /* Sembunyikan elemen non-cetak & utilitas print */
   .d-print-none,
   .no-print,
   .bottom-nav,
+  .print-hide-canvas,
   #authView,
   #p-rep form,
   #p-rep button,
@@ -160,37 +161,7 @@
     box-shadow: none !important;
   }
 
-  /* Cegah grafik dobel: sembunyikan canvas, tampilkan hasil konversi img */
-  #p-rep canvas {
-    display: none !important;
-  }
-
-  /* <-- GANTI blok .print-chart-img lama dengan yang ini (TEPAT DI SINI) --> */
-  #p-rep .print-chart-img {
-    display: block !important;
-    width: auto !important;
-    max-width: 100% !important;
-    max-height: 120px !important;
-    height: auto !important;
-    margin: 0 auto !important;
-    object-fit: contain !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  #p-rep .card-ui {
-    padding: 0.45rem 0.65rem !important;
-    margin-bottom: 0.4rem !important;
-  }
-
-  #p-rep .row,
-  #p-rep .row.g-3 {
-    --bs-gutter-y: 0.35rem;
-    margin-bottom: 0.35rem !important;
-  }
-
   /* Lepas scroll/tinggi tetap agar tidak ada bagian terpotong */
-  #p-rep .card-ui,
   #p-rep .scroll-list,
   #p-rep .table-responsive,
   #repSummaryCard,
@@ -202,7 +173,68 @@
     box-shadow: none !important;
   }
 
-  /* Ringkasan Status: jangan dobel-break */
+  /* Rapikan jarak row & kartu di Halaman 1 */
+  #p-rep .row,
+  #p-rep .row.g-3 {
+    --bs-gutter-x: 0.55rem;
+    --bs-gutter-y: 0.45rem;
+    margin-bottom: 0.45rem !important;
+  }
+
+  #p-rep .card-ui {
+    padding: 0.55rem 0.75rem !important;
+    margin-bottom: 0.45rem !important;
+    box-shadow: none !important;
+  }
+
+  /* Cegah grafik dobel: sembunyikan canvas, tampilkan gambar hasil konversi */
+  #p-rep canvas {
+    display: none !important;
+  }
+
+  #p-rep .print-chart-img {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 175px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Tata letak 2 grafik berdampingan (kanan-kiri) bila terbungkus .print-charts-row atau :has() */
+  #p-rep .print-charts-row,
+  #p-rep .row:has(#repTrendChart),
+  #p-rep .row:has(#repPieChart) {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr !important;
+    gap: 0.55rem !important;
+    align-items: stretch !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  #p-rep .print-charts-row > [class*="col-"],
+  #p-rep .row:has(#repTrendChart) > [class*="col-"],
+  #p-rep .row:has(#repPieChart) > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  #p-rep .print-charts-row .card-ui,
+  #p-rep .row:has(#repTrendChart) .card-ui,
+  #p-rep .row:has(#repPieChart) .card-ui {
+    height: 100% !important;
+    margin-bottom: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  /* Ringkasan Status: naik ke Halaman 1 & proporsional */
   #repSummaryCard {
     page-break-before: auto !important;
     break-before: auto !important;
@@ -210,25 +242,34 @@
     break-after: auto !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+    margin-top: 0.25rem !important;
   }
 
-  /* Detail Presensi: mulai bersih tanpa border kotak luar */
+  #repSumList > div {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Detail Presensi: mulai bersih di halaman berikutnya tanpa border kotak luar */
   #repDetailCard {
     page-break-before: always !important;
     break-before: page !important;
+    margin-top: 0 !important;
     border: 0 !important;
+    border-width: 0 !important;
     border-radius: 0 !important;
     outline: 0 !important;
+    box-shadow: none !important;
     background: transparent !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+    padding: 0 !important;
   }
 
   #repDetailCard .table-responsive {
     border: 0 !important;
     border-radius: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+    padding: 0 !important;
   }
 
   #p-rep thead {
