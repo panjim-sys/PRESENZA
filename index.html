@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root{
       --b:#be123c;--bd:#9f1239;--bl:#ffe4e6;--bs:rgba(190,18,60,.14);
@@ -276,6 +277,7 @@
           <div class="st-grid" id="stGrid"></div>
         </div>
 
+        <h6 class="fw-bold mb-2">Informasi Umum</h6>
         <div class="kpi-grid mb-3">
           <div class="kpi-card primary">
             <div class="small opacity-75 fw-semibold">Total Amil</div>
@@ -291,6 +293,21 @@
             <div class="small text-muted fw-semibold">Izin / Sakit / Cuti</div>
             <div class="kpi-num" id="kpiIsc">0</div>
             <div class="small text-muted" id="kpiIscSub">0 Izin • 0 Sakit • 0 Cuti</div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8">
+            <div class="card-ui p-3 h-100">
+              <h6 class="fw-bold mb-2">Tren Kehadiran</h6>
+              <div style="height:220px"><canvas id="dashLineChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card-ui p-3 h-100">
+              <h6 class="fw-bold mb-2">Komposisi Status</h6>
+              <div style="height:220px"><canvas id="dashPieChart"></canvas></div>
+            </div>
           </div>
         </div>
 
@@ -414,7 +431,7 @@
               <label class="form-label small text-muted mb-1">Sampai</label>
               <input id="repE" type="date" class="form-control form-control-sm rounded-3" onchange="load()">
             </div>
-            <div class="col-6 col-md-2">
+            <div id="repUserWrap" class="col-6 col-md-2">
               <label class="form-label small text-muted mb-1">Pengguna</label>
               <select id="repUser" class="form-select form-select-sm rounded-3" onchange="drawRep()">
                 <option value="">Semua</option>
@@ -481,6 +498,21 @@
           </div>
         </div>
 
+        <div class="row g-3 mb-3 no-print">
+          <div class="col-lg-8">
+            <div class="card-ui p-3 h-100">
+              <h6 class="fw-bold mb-2">Grafik Tren Kehadiran</h6>
+              <div style="height:220px"><canvas id="repLineChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card-ui p-3 h-100">
+              <h6 class="fw-bold mb-2">Komposisi Status</h6>
+              <div style="height:220px"><canvas id="repPieChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
         <div class="row g-3">
           <div class="col-lg-3">
             <div class="card-ui p-3 h-100">
@@ -501,7 +533,7 @@
               <div class="table-responsive scroll-list-lg">
                 <table class="table table-hover table-sm align-middle mb-0">
                   <thead class="table-light sticky-top">
-                    <tr><th>Tgl</th><th>Nama</th><th>Jabatan</th><th>Status</th><th>Masuk</th><th>Pulang</th><th class="text-end">Jam</th></tr>
+                    <tr><th>Tgl</th><th>Nama</th><th>Jabatan</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Keterangan</th><th class="text-end">Jam</th></tr>
                   </thead>
                   <tbody id="repBody"></tbody>
                 </table>
@@ -833,7 +865,7 @@
   <!-- SCRIPT -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null,attMap:null};
+    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null,attMap:null,charts:{}};
     const POS_LIST=['Manajer','Supervisor','Staff','Amil','Admin','Driver','Security'];
     const DIR_LIST=['Direktorat HR','Direktorat Operasional','Direktorat Keuangan','Direktorat Program','Direktorat Marketing'];
     function fillOrgSelects(){
@@ -1174,9 +1206,58 @@
       if(document.getElementById('ringPct'))ringPct.textContent=pct+'%';
 
       if(document.getElementById('dRecent')){
-        const recent=S.att.slice(0,15);
+        const isAdm=S.u&&S.u.role==='admin';
+        const recent=(isAdm?S.att:S.att.filter(a=>a.userId===S.u.id)).slice(0,15);
         dRecent.innerHTML=recent.length?recent.map(recHtml).join(''):'<div class="text-muted small text-center py-3">Belum ada aktivitas presensi.</div>';
       }
+      renderCharts('dash',S.u&&S.u.role==='admin'?S.att:S.att.filter(a=>a.userId===S.u.id));
+    }
+
+    function renderCharts(prefix,rows){
+      if(!window.Chart)return;
+      const lineEl=document.getElementById(prefix+'LineChart');
+      const pieEl=document.getElementById(prefix+'PieChart');
+      if(!lineEl||!pieEl)return;
+
+      const dateMap={};
+      const stCnt={WFO:0,WFH:0,WFA:0,DINAS_LUAR:0,IZIN:0,SAKIT:0,CUTI:0,ALFA:0};
+      rows.forEach(a=>{
+        if(stCnt[a.status]!==undefined)stCnt[a.status]++;
+        if(['WFO','WFH','WFA','DINAS_LUAR'].includes(a.status)&&a.checkIn){
+          dateMap[a.date]=(dateMap[a.date]||0)+1;
+        }
+      });
+      const dates=Object.keys(dateMap).sort().slice(-14);
+      const labels=dates.map(d=>fmtD(d).slice(0,5));
+      const vals=dates.map(d=>dateMap[d]);
+
+      if(S.charts[prefix+'Line'])S.charts[prefix+'Line'].destroy();
+      S.charts[prefix+'Line']=new Chart(lineEl,{
+        type:'line',
+        data:{
+          labels:labels.length?labels:['-'],
+          datasets:[{
+            label:'Hadir',
+            data:vals.length?vals:[0],
+            borderColor:'#be123c',
+            backgroundColor:'rgba(190,18,60,.12)',
+            tension:.35,
+            fill:true,
+            pointRadius:3
+          }]
+        },
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+      });
+
+      const pieLabels=['WFO','WFH','WFA','Dinas Luar','Izin','Sakit','Cuti','Alfa'];
+      const pieData=[stCnt.WFO,stCnt.WFH,stCnt.WFA,stCnt.DINAS_LUAR,stCnt.IZIN,stCnt.SAKIT,stCnt.CUTI,stCnt.ALFA];
+      const pieColors=['#be123c','#1d4ed8','#047857','#6d28d9','#d97706','#db2777','#4338ca','#ef4444'];
+      if(S.charts[prefix+'Pie'])S.charts[prefix+'Pie'].destroy();
+      S.charts[prefix+'Pie']=new Chart(pieEl,{
+        type:'doughnut',
+        data:{labels:pieLabels,datasets:[{data:pieData,backgroundColor:pieColors,borderWidth:1}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}}
+      });
     }
 
     function drawAtt(){
@@ -1360,8 +1441,10 @@
     }
 
     function getFilteredRep(){
-      const uid=repUser.value, pos=repPos.value, dir=repDir.value, st=repSt.value;
-      const q=(document.getElementById('repSearch')?repSearch.value:'').trim().toLowerCase();
+      const isAdm=S.u&&S.u.role==='admin';
+      const uid=isAdm?repUser.value:S.u.id;
+      const pos=repPos.value, dir=repDir.value, st=repSt.value;
+      const q=isAdm?(document.getElementById('repSearch')?repSearch.value:'').trim().toLowerCase():'';
       return S.att.filter(a=>{
         const u=S.users.find(x=>x.id===a.userId)||{};
         if(uid && a.userId!==uid) return false;
@@ -1371,6 +1454,94 @@
         if(q && !String(u.name||a.username||'').toLowerCase().includes(q)) return false;
         return true;
       });
+    }
+
+    function drawRep(){
+      const isAdm=S.u&&S.u.role==='admin';
+      if(document.getElementById('repUserWrap'))repUserWrap.classList.toggle('d-none',!isAdm);
+      if(document.getElementById('repSearch'))repSearch.classList.toggle('d-none',!isAdm);
+      const curUser=repUser.value, curPos=repPos.value, curDir=repDir.value;
+      repUser.innerHTML='<option value="">Semua</option>'+S.users.map(u=>`<option value="${u.id}" ${u.id===curUser?'selected':''}>${u.name}</option>`).join('');
+      if(document.getElementById('repUserSuggestions')){
+        repUserSuggestions.innerHTML=S.users.map(u=>`<option value="${u.name}"></option>`).join('');
+      }
+      repPos.value=curPos;
+      repDir.value=curDir;
+
+      const rows=getFilteredRep();
+      const cnt={WFO:0,WFA:0,WFH:0,DINAS_LUAR:0,IZIN:0,SAKIT:0,CUTI:0,ALFA:0};
+      let jam=0, tepat=0, telat=0;
+      rows.forEach(a=>{
+        if(cnt[a.status]!==undefined) cnt[a.status]++;
+        jam+=Number(a.hours||0);
+        if(['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)){
+          if(a.late) telat++; else tepat++;
+        }
+      });
+
+      repKpiJam.textContent=jam.toFixed(1)+' Jam';
+      repKpiTepat.textContent=tepat;
+      repKpiTelat.textContent=telat;
+      repKpiIsc.textContent=`${cnt.IZIN}/${cnt.SAKIT}/${cnt.CUTI}`;
+      repKpiAlfa.textContent=cnt.ALFA;
+      repCount.textContent=rows.length+' data';
+
+      if(document.getElementById('printOrgName'))printOrgName.textContent=S.st.orgName||'Mizan Amanah';
+      if(document.getElementById('printKopAddr'))printKopAddr.textContent=S.st.letterheadUrl||'';
+      if(document.getElementById('printPeriod'))printPeriod.textContent=`Periode: ${fmtD(repS.value)} s/d ${fmtD(repE.value)}`;
+      if(document.getElementById('printLogoImg')&&document.getElementById('printLogoIco')){
+        if(S.st.logoUrl){
+          printLogoImg.src=S.st.logoUrl;
+          printLogoImg.classList.remove('d-none');
+          printLogoIco.classList.add('d-none');
+        }else{
+          printLogoImg.classList.add('d-none');
+          printLogoIco.classList.remove('d-none');
+        }
+      }
+
+      const order=['WFO','WFA','WFH','DINAS_LUAR','IZIN','SAKIT','CUTI','ALFA'];
+      repSumList.innerHTML=order.map(k=>{
+        const m=ST_META[k];
+        const isAlfa=k==='ALFA';
+        return `<div class="rec-item py-2">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rec-ico ${isAlfa?'ico-alfa':''}" style="width:32px;height:32px;font-size:.9rem;background:${m.bg};color:${m.fg}"><i class="bi ${m.ico}"></i></div>
+            <span class="small fw-semibold">${m.lbl}</span>
+          </div>
+          <span class="fw-bold ${isAlfa&&cnt[k]>0?'text-danger':''}" style="font-family:'JetBrains Mono',monospace">${cnt[k]}</span>
+        </div>`;
+      }).join('')+`
+      <div class="border-top mt-2 pt-2">
+        <div class="rec-item py-1">
+          <span class="small fw-semibold text-success"><i class="bi bi-check-circle me-1"></i>Tepat Waktu</span>
+          <span class="fw-bold text-success" style="font-family:'JetBrains Mono',monospace">${tepat}</span>
+        </div>
+        <div class="rec-item py-1">
+          <span class="small fw-semibold text-danger"><i class="bi bi-clock-history me-1"></i>Telat</span>
+          <span class="fw-bold text-danger" style="font-family:'JetBrains Mono',monospace">${telat}</span>
+        </div>
+      </div>`;
+
+      renderCharts('rep',rows);
+
+      repBody.innerHTML=rows.map(a=>{
+        const u=S.users.find(x=>x.id===a.userId)||{};
+        const m=ST_META[a.status]||ST_META.WFO;
+        const isAlfa=a.status==='ALFA';
+        const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
+        const ket=isHadir?(a.late?'<span class="text-danger fw-semibold">Telat</span>':'<span class="text-success fw-semibold">Tepat Waktu</span>'):'-';
+        return `<tr style="cursor:pointer" onclick="openAttDetail('${a.id}')">
+          <td class="small text-nowrap">${fmtD(a.date)}</td>
+          <td class="small fw-semibold text-nowrap">${u.name||a.username}</td>
+          <td class="small text-muted text-nowrap">${u.pos||'-'}</td>
+          <td><span class="rec-badge ${isAlfa?'badge-alfa':''}" style="background:${m.bg};color:${m.fg}">${m.lbl}</span></td>
+          <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkIn||'-'}</td>
+          <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkOut||'-'}</td>
+          <td class="small text-nowrap">${ket}</td>
+          <td class="small text-end fw-semibold" style="font-family:'JetBrains Mono',monospace">${Number(a.hours||0).toFixed(2)}</td>
+        </tr>`;
+      }).join('')||'<tr><td colspan="8" class="text-muted text-center py-4">Tidak ada data pada filter ini.</td></tr>';
     }
 
     function drawRep(){
