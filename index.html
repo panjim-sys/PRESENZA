@@ -124,54 +124,57 @@
     /* Mode Cetak / Print Friendly */
     .print-only{display:none}
     @media print {
-  @page {
-    size: A4 portrait;
-    margin: 8mm 10mm;
+  /* 1. Ringkasan Status: menempel di alur Halaman 1, lalu tutup Halaman 1 */
+  #repSummaryCard {
+    page-break-before: auto !important;
+    break-before: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 220px !important;
+    padding: 0.85rem 1rem !important;
   }
 
-  /* 1. Sembunyikan chrome aplikasi, navigasi, tombol, dan filter */
-  header,
-  nav,
-  .topbar,
-  .app-header,
-  .bottom-nav,
-  .no-print,
-  #authView,
-  #p-rep .filter-bar,
-  #p-rep form,
-  #p-rep button,
-  #p-rep .btn {
-    display: none !important;
-  }
-
-  /* 2. Reset wrapper utama agar tidak memotong halaman */
-  html,
-  body,
-  #app,
-  .main-wrap,
-  .content-wrap,
-  #p-rep {
-    display: block !important;
-    width: 100% !important;
+  /* 2. Regangkan isi daftar status agar memenuhi tinggi kartu */
+  #repSumList,
+  #repSummaryCard .scroll-list {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    flex: 1 1 auto !important;
+    gap: 4px !important;
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
+  }
+
+  #repSumList > div {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 0.8rem !important;
+    line-height: 1.3 !important;
+  }
+
+  /* 3. Detail Presensi: mulai rapi di Halaman 2 tanpa border luar */
+  #repDetailCard {
+    page-break-before: always !important;
+    break-before: page !important;
+    margin-top: 0 !important;
+    border: 0 !important;
+    border-width: 0 !important;
+    border-radius: 0 !important;
+    outline: 0 !important;
     box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
-
-  #p-rep.d-none {
-    display: block !important;
-  }
-
-  /* 3. Tampilkan kop surat cetak */
-  #p-rep .print-only {
-    display: block !important;
-    margin-bottom: 0.5rem !important;
-    padding-bottom: 0.35rem !important;
-  }
+}
 
   /* 4. Cegah grafik dobel: sembunyikan semua canvas, tampilkan <img> konversi */
   #p-rep canvas {
