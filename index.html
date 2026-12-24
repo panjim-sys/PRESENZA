@@ -132,11 +132,13 @@
   /* Sembunyikan elemen non-cetak & utilitas Bootstrap print */
   .d-print-none,
   .no-print,
+  .bottom-nav,
   #authView,
   #p-rep form,
   #p-rep button,
   #p-rep .btn {
     display: none !important;
+    position: static !important;
   }
 
   /* Tampilkan kop surat cetak */
@@ -310,19 +312,19 @@
       </div>
     </aside>
 
-    <header class="topbar">
-      <div class="d-flex align-items-center gap-2 d-lg-none">
-        <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center" style="color:var(--b)">
-          <img src="./logo-p.png" alt="Logo PRESENZA" style="width:26px;height:26px;object-fit:contain">
-        </span>
-        <span class="brand-title text-b fs-5">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></span>
-      </div>
-      <div class="d-none d-lg-block fw-bold" id="topTitle">Dashboard</div>
-      <div class="d-flex align-items-center gap-2">
-        <div class="top-clock" id="topClock">--:--:--</div>
-        <button id="btnInstall" class="btn btn-b btn-sm rounded-pill px-3" onclick="installApp()"><i class="bi bi-download me-1"></i>Install</button>
-      </div>
-    </header>
+    <header class="topbar no-print d-print-none">
+  <div class="d-flex align-items-center gap-2 d-lg-none">
+    <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center" style="color:var(--b)">
+      <img src="./logo-p.png" alt="Logo PRESENZA" style="width:26px;height:26px;object-fit:contain">
+    </span>
+    <span class="brand-title text-b fs-5">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></span>
+  </div>
+  <div class="d-none d-lg-block fw-bold" id="topTitle">Dashboard</div>
+  <div class="d-flex align-items-center gap-2">
+    <div class="top-clock" id="topClock">--:--:--</div>
+    <button id="btnInstall" class="btn btn-b btn-sm rounded-pill px-3" onclick="installApp()"><i class="bi bi-download me-1"></i>Install</button>
+  </div>
+</header>
 
     <main class="main">
       <!-- DASHBOARD -->
@@ -646,12 +648,12 @@
       </section>
     </main>
 
-    <nav class="bottom-nav">
-      <button class="bn-item active" data-p="dash" onclick="go('dash')"><i class="bi bi-grid-fill"></i>Home</button>
-      <button class="bn-item" data-p="att" onclick="go('att')"><i class="bi bi-calendar-check-fill"></i>Presensi</button>
-      <button class="bn-item" data-p="rep" onclick="go('rep')"><i class="bi bi-file-earmark-bar-graph-fill"></i>Laporan</button>
-      <button class="bn-item" data-p="prof" onclick="go('prof')"><i class="bi bi-person-circle"></i>Profil</button>
-    </nav>
+    <nav class="bottom-nav no-print d-print-none">
+  <button class="bn-item active" data-p="dash" onclick="go('dash')"><i class="bi bi-grid-fill"></i>Home</button>
+  <button class="bn-item" data-p="att" onclick="go('att')"><i class="bi bi-calendar-check-fill"></i>Presensi</button>
+  <button class="bn-item" data-p="rep" onclick="go('rep')"><i class="bi bi-file-earmark-bar-graph-fill"></i>Laporan</button>
+  <button class="bn-item" data-p="prof" onclick="go('prof')"><i class="bi bi-person-circle"></i>Profil</button>
+</nav>
   </div>
 
   <!-- MODAL KONFIRMASI ABSEN PULANG -->
