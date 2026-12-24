@@ -299,208 +299,6 @@
         <div class="row g-3 mb-3">
           <div class="col-lg-8">
             <div class="card-ui p-3 h-100">
-              <h6 class="fw-bold mb-2">Tren Kehadiran</h6>
-              <div style="height:220px"><canvas id="dashLineChart"></canvas></div>
-            </div>
-          </div>
-          <div class="col-lg-4">
-            <div class="card-ui p-3 h-100">
-              <h6 class="fw-bold mb-2">Komposisi Status</h6>
-              <div style="height:220px"><canvas id="dashPieChart"></canvas></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-ui p-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <h6 class="fw-bold mb-0">Presensi Tim Terbaru</h6>
-              <div class="small text-muted">Menampilkan aktivitas terbaru (scroll)</div>
-            </div>
-            <button class="btn btn-link btn-sm text-b fw-bold text-decoration-none p-0" onclick="go('att')">Lihat Semua</button>
-          </div>
-          <div id="dRecent" class="scroll-list"></div>
-        </div>
-      </section>
-
-      <!-- PRESENSI -->
-      <section id="p-att" class="d-none">
-        <div class="seg-tabs mb-3">
-          <button class="seg-btn active" onclick="attTab('h',this)">Harian</button>
-          <button class="seg-btn" onclick="attTab('i',this)">Izin (H-1)</button>
-          <button class="seg-btn" onclick="attTab('c',this)">Cuti (H-3)</button>
-        </div>
-
-        <div id="at-h">
-          <div class="status-hero mb-3">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <div>
-                <h6 class="fw-bold mb-1">Presensi Hari ini</h6>
-                <div class="small opacity-90" id="aSched">Jadwal: 08:30 - 16:30</div>
-                <div class="fw-bold fs-5" id="aClock">--:--:--</div>
-              </div>
-              <button id="btnAttAct" class="btn btn-hero" onclick="heroAction()">Absen Masuk</button>
-            </div>
-          </div>
-          <div class="card-ui p-3">
-            <h6 class="fw-bold mb-2">Riwayat Presensi Saya</h6>
-            <div id="aHist" class="scroll-list-lg"></div>
-          </div>
-        </div>
-
-        <div id="at-i" class="d-none">
-          <form class="card-ui p-3 mb-3" onsubmit="reqSend(event,'IZIN')">
-            <h6 class="fw-bold mb-3">Ajukan Izin (Minimal H-1)</h6>
-            <div class="row g-2 mb-2">
-              <div class="col-6"><label class="form-label small">Mulai</label><input id="iS" type="date" class="form-control rounded-3" required></div>
-              <div class="col-6"><label class="form-label small">Selesai</label><input id="iE" type="date" class="form-control rounded-3" required></div>
-            </div>
-            <textarea id="iR" class="form-control rounded-3 mb-3" rows="2" placeholder="Alasan izin..." required></textarea>
-            <button class="btn btn-b rounded-pill px-4">Kirim Izin</button>
-          </form>
-          <div class="card-ui p-3 mb-3"><h6 class="fw-bold mb-2">Riwayat Izin</h6><div id="iHist"></div></div>
-          <div id="iAppWrap" class="card-ui p-3 d-none"><h6 class="fw-bold mb-2">Approval Izin (Admin)</h6><div id="iApp"></div></div>
-        </div>
-
-        <div id="at-c" class="d-none">
-          <form class="card-ui p-3 mb-3" onsubmit="reqSend(event,'CUTI')">
-            <h6 class="fw-bold mb-3">Ajukan Cuti (Minimal H-3)</h6>
-            <div class="row g-2 mb-2">
-              <div class="col-6"><label class="form-label small">Mulai</label><input id="cS" type="date" class="form-control rounded-3" required></div>
-              <div class="col-6"><label class="form-label small">Selesai</label><input id="cE" type="date" class="form-control rounded-3" required></div>
-            </div>
-            <textarea id="cR" class="form-control rounded-3 mb-2" rows="2" placeholder="Alasan cuti..." required></textarea>
-            <div class="p-2 px-3 rounded-3 border bg-light mb-3">
-              <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
-                <input id="cFormChkDone" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkNot.checked=false;cAjukanBtn.classList.add('d-none');}">
-                <span>Sudah isi form cuti</span>
-              </label>
-              <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
-                  <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkDone.checked=false;}cAjukanBtn.classList.toggle('d-none',!this.checked)">
-                  <span>Belum</span>
-                </label>
-                <button type="button" id="cAjukanBtn" class="btn btn-b btn-sm rounded-pill px-3 py-1 d-none" onclick="showMsg('Silakan lengkapi form cuti terlebih dahulu sebelum mengirim.')">Ajukan</button>
-              </div>
-            </div>
-            <button class="btn btn-b rounded-pill px-4">Kirim Cuti</button>
-          </form>
-          <div class="card-ui p-3 mb-3"><h6 class="fw-bold mb-2">Riwayat Cuti</h6><div id="cHist"></div></div>
-          <div id="cAppWrap" class="card-ui p-3 d-none"><h6 class="fw-bold mb-2">Approval Cuti (Admin)</h6><div id="cApp"></div></div>
-        </div>
-      </section>
-
-      <!-- LAPORAN -->
-      <section id="p-rep" class="d-none">
-        <div class="print-only mb-4 pb-3 border-bottom border-2 border-dark">
-          <div class="d-flex align-items-center justify-content-between gap-4" style="min-height:60px">
-            <div class="d-flex align-items-center gap-3 flex-shrink-0">
-              <img id="printLogoImg" src="" alt="Logo" class="d-none" style="height:48px;width:auto;max-width:110px;object-fit:contain">
-              <div id="printLogoIco" class="rounded-3 d-flex align-items-center justify-content-center border flex-shrink-0" style="width:48px;height:48px;background:#fff;color:var(--b)">
-                <i class="bi bi-fingerprint fs-2"></i>
-              </div>
-              <div class="text-start">
-                <div class="brand-title text-b fs-4 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></div>
-                <div class="small text-muted fw-semibold" id="printOrgName">Mizan Amanah</div>
-                <div class="small text-muted" id="printKopAddr" style="font-size:.72rem"></div>
-              </div>
-            </div>
-            <div class="text-end">
-              <h5 class="fw-bold mb-1" style="letter-spacing:.03em;font-size:1.05rem">LAPORAN REKAPITULASI ABSENSI</h5>
-              <div class="small text-muted" id="printPeriod">Periode: -</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-ui p-3 mb-3 no-print">
-          <div class="row g-2 align-items-end">
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Periode</label>
-              <select id="repMode" class="form-select form-select-sm rounded-3" onchange="setRepMode()">
-                <option value="bulanan" selected>Bulanan</option>
-                <option value="harian">Harian</option>
-                <option value="mingguan">Mingguan</option>
-                <option value="kustom">Kustom</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Dari</label>
-              <input id="repS" type="date" class="form-control form-control-sm rounded-3" onchange="load()">
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Sampai</label>
-              <input id="repE" type="date" class="form-control form-control-sm rounded-3" onchange="load()">
-            </div>
-            <div id="repUserWrap" class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Pengguna</label>
-              <select id="repUser" class="form-select form-select-sm rounded-3" onchange="drawRep()">
-                <option value="">Semua</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Jabatan</label>
-              <select id="repPos" class="form-select form-select-sm rounded-3" onchange="drawRep()">
-                <option value="">Semua</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Direktorat</label>
-              <select id="repDir" class="form-select form-select-sm rounded-3" onchange="drawRep()">
-                <option value="">Semua</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small text-muted mb-1">Status</label>
-              <select id="repSt" class="form-select form-select-sm rounded-3" onchange="drawRep()">
-                <option value="">Semua</option>
-                <option value="WFO">WFO</option>
-                <option value="WFA">WFA</option>
-                <option value="WFH">WFH</option>
-                <option value="DINAS_LUAR">Dinas Luar</option>
-                <option value="IZIN">Izin</option>
-                <option value="SAKIT">Sakit</option>
-                <option value="CUTI">Cuti</option>
-                <option value="ALFA">Alfa</option>
-              </select>
-            </div>
-          </div>
-          <div class="d-flex gap-2 justify-content-end mt-3 pt-2 border-top">
-            <button class="btn btn-b btn-sm rounded-pill px-3" onclick="load()"><i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang</button>
-            <button class="btn btn-success btn-sm rounded-pill px-3" onclick="exportXls()"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
-            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak</button>
-          </div>
-        </div>
-
-        <div class="row g-2 mb-3">
-          <div class="col-6 col-md-3">
-            <div class="card-ui p-3 h-100">
-              <div class="small text-muted fw-semibold">Total Jam</div>
-              <div class="fw-bold fs-4 text-b mt-1" id="repKpiJam" style="font-family:'JetBrains Mono',monospace">0.0 Jam</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card-ui p-3 h-100">
-              <div class="small text-muted fw-semibold">Hadir (Tepat / Telat)</div>
-              <div class="fw-bold fs-4 mt-1" style="font-family:'JetBrains Mono',monospace"><span class="text-success" id="repKpiTepat">0</span> <span class="text-muted fs-6">/</span> <span class="text-danger" id="repKpiTelat">0</span></div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card-ui p-3 h-100">
-              <div class="small text-muted fw-semibold">Izin / Sakit / Cuti</div>
-              <div class="fw-bold fs-4 mt-1" id="repKpiIsc" style="font-family:'JetBrains Mono',monospace">0/0/0</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card-ui p-3 h-100">
-              <div class="small text-muted fw-semibold">Alfa</div>
-              <div class="fw-bold fs-4 text-danger mt-1" id="repKpiAlfa" style="font-family:'JetBrains Mono',monospace">0</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row g-3 mb-3 no-print">
-          <div class="col-lg-8">
-            <div class="card-ui p-3 h-100">
               <h6 class="fw-bold mb-2">Grafik Tren Kehadiran</h6>
               <div style="height:220px"><canvas id="repLineChart"></canvas></div>
             </div>
@@ -1330,7 +1128,7 @@
       const u=S.users.find(x=>x.id===a.userId);
       const isAlfa=a.status==='ALFA';
       const sub=a.checkIn?`${fmtD(a.date)} • ${a.checkIn}${a.checkOut?' - '+a.checkOut:''}`:`${fmtD(a.date)} • ${a.notes||m.sub}`;
-      const info=isAlfa?'':(a.late?'<span class="text-danger fw-bold" style="font-size:.68rem">Telat</span>':(a.checkIn?'<span class="text-success fw-bold" style="font-size:.68rem">Tepat Waktu</span>':''));
+      const info=isAlfa?'':getAttKet(a).html;
       return `<div class="rec-item clickable" onclick="openAttDetail('${a.id}')">
         <div class="d-flex align-items-center gap-3">
           <div class="rec-ico ${isAlfa?'ico-alfa':''}" style="background:${m.bg};color:${m.fg}"><i class="bi ${m.ico}"></i></div>
@@ -1338,9 +1136,23 @@
         </div>
         <div class="text-end">
           <span class="rec-badge ${isAlfa?'badge-alfa':''}" style="background:${m.bg};color:${m.fg}">${m.lbl}</span>
-          ${info?`<div class="mt-1">${info}</div>`:''}
+          ${info?`<div class="mt-1" style="font-size:.68rem">${info}</div>`:''}
         </div>
       </div>`;
+    }
+
+    function getAttKet(a){
+      const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
+      if(!isHadir)return {text:'-',html:'-'};
+      const items=[];
+      if(a.late)items.push('<span class="text-danger fw-semibold">Telat</span>');
+      else items.push('<span class="text-success fw-semibold">Tepat Waktu</span>');
+      if(a.checkOut&&a.early)items.push('<span class="text-warning fw-semibold">Pulang Cepat</span>');
+      else if(!a.checkOut&&a.date<S.today)items.push('<span class="text-danger fw-semibold">Lupa Absen Pulang</span>');
+      const labels=[a.late?'Telat':'Tepat Waktu'];
+      if(a.checkOut&&a.early)labels.push('Pulang Cepat');
+      else if(!a.checkOut&&a.date<S.today)labels.push('Lupa Absen Pulang');
+      return {text:labels.join(', '),html:items.join(' • ')};
     }
 
     function openAttDetail(id){
@@ -1602,6 +1414,7 @@
         const u=S.users.find(x=>x.id===a.userId)||{};
         const m=ST_META[a.status]||ST_META.WFO;
         const isAlfa=a.status==='ALFA';
+        const ket=getAttKet(a).html;
         return `<tr style="cursor:pointer" onclick="openAttDetail('${a.id}')">
           <td class="small text-nowrap">${fmtD(a.date)}</td>
           <td class="small fw-semibold text-nowrap">${u.name||a.username}</td>
@@ -1609,14 +1422,16 @@
           <td><span class="rec-badge ${isAlfa?'badge-alfa':''}" style="background:${m.bg};color:${m.fg}">${m.lbl}</span></td>
           <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkIn||'-'}</td>
           <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkOut||'-'}</td>
+          <td class="small text-nowrap">${ket}</td>
           <td class="small text-end fw-semibold" style="font-family:'JetBrains Mono',monospace">${Number(a.hours||0).toFixed(2)}</td>
         </tr>`;
-      }).join('')||'<tr><td colspan="7" class="text-muted text-center py-4">Tidak ada data pada filter ini.</td></tr>';
+      }).join('')||'<tr><td colspan="8" class="text-muted text-center py-4">Tidak ada data pada filter ini.</td></tr>';
     }
+
     function exportXls(){
       const rows=getFilteredRep().map(a=>{
         const u=S.users.find(x=>x.id===a.userId)||{};
-        return {Tanggal:fmtD(a.date),Nama:u.name||a.username,Jabatan:u.pos||'',Direktorat:u.dir||'',Status:a.status,Masuk:a.checkIn,Pulang:a.checkOut,Jam:Number(a.hours||0).toFixed(2),Telat:a.late?'Ya':'Tidak'};
+        return {Tanggal:fmtD(a.date),Nama:u.name||a.username,Jabatan:u.pos||'',Direktorat:u.dir||'',Status:a.status,Masuk:a.checkIn,Pulang:a.checkOut,Jam:Number(a.hours||0).toFixed(2),Keterangan:getAttKet(a).text};
       });
       const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.writeFile(wb,'Laporan_Presenza.xlsx');
