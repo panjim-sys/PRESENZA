@@ -165,15 +165,28 @@
     display: none !important;
   }
 
+  /* <-- GANTI blok .print-chart-img lama dengan yang ini (TEPAT DI SINI) --> */
   #p-rep .print-chart-img {
     display: block !important;
-    width: 100% !important;
+    width: auto !important;
     max-width: 100% !important;
-    max-height: 175px !important;
+    max-height: 120px !important;
     height: auto !important;
+    margin: 0 auto !important;
     object-fit: contain !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  #p-rep .card-ui {
+    padding: 0.45rem 0.65rem !important;
+    margin-bottom: 0.4rem !important;
+  }
+
+  #p-rep .row,
+  #p-rep .row.g-3 {
+    --bs-gutter-y: 0.35rem;
+    margin-bottom: 0.35rem !important;
   }
 
   /* Lepas scroll/tinggi tetap agar tidak ada bagian terpotong */
