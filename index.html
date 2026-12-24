@@ -1600,6 +1600,31 @@
       });
     }
 
+    function getAttKetDisplay(a){
+      const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
+      const info=typeof getAttKet==='function'?getAttKet(a):null;
+      const rawNote=(a.note||a.reason||a.keterangan||a.alasan||'').toString().trim();
+
+      let label='-';
+      let cls='text-muted';
+
+      if(info&&typeof info==='object'){
+        label=(info.text||'-').toString().trim()||'-';
+        if(info.cls) cls=info.cls;
+        else if(isHadir) cls=a.late?'text-danger':'text-success';
+      }else if(typeof info==='string'&&info.trim()){
+        label=info.trim();
+        if(isHadir) cls=a.late?'text-danger':'text-success';
+      }else if(isHadir){
+        label=a.late?'Telat':'Tepat Waktu';
+        cls=a.late?'text-danger':'text-success';
+      }
+
+      const note=rawNote&&!label.toLowerCase().includes(rawNote.toLowerCase())?rawNote:'';
+      const plainText=note?`${label} • ${note}`:label;
+      return {label,cls,note,plainText};
+    }
+
     function drawRep(){
       const isAdm=S.u&&S.u.role==='admin';
       if(document.getElementById('repUserWrap'))repUserWrap.classList.toggle('d-none',!isAdm);
@@ -1673,8 +1698,8 @@
         const u=S.users.find(x=>x.id===a.userId)||{};
         const m=ST_META[a.status]||ST_META.WFO;
         const isAlfa=a.status==='ALFA';
-        const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
-        const ket=isHadir?(a.late?'<span class="text-danger fw-semibold">Telat</span>':'<span class="text-success fw-semibold">Tepat Waktu</span>'):'-';
+        const ket=getAttKetDisplay(a);
+        const ketHtml=`<span class="${ket.cls} fw-semibold">${ket.label}</span>`+(ket.note?`<div class="text-muted" style="font-size:.75rem;line-height:1.2">${ket.note}</div>`:'');
         return `<tr style="cursor:pointer" onclick="openAttDetail('${a.id}')">
           <td class="small text-nowrap">${fmtD(a.date)}</td>
           <td class="small fw-semibold text-nowrap">${u.name||a.username}</td>
@@ -1682,7 +1707,7 @@
           <td><span class="rec-badge ${isAlfa?'badge-alfa':''}" style="background:${m.bg};color:${m.fg}">${m.lbl}</span></td>
           <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkIn||'-'}</td>
           <td class="small" style="font-family:'JetBrains Mono',monospace">${a.checkOut||'-'}</td>
-          <td class="small text-nowrap">${ket}</td>
+          <td class="small" style="white-space:normal;line-height:1.25">${ketHtml}</td>
           <td class="small text-end fw-semibold" style="font-family:'JetBrains Mono',monospace">${Number(a.hours||0).toFixed(2)}</td>
         </tr>`;
       }).join('')||'<tr><td colspan="8" class="text-muted text-center py-4">Tidak ada data pada filter ini.</td></tr>';
@@ -1691,7 +1716,7 @@
     function exportXls(){
       const rows=getFilteredRep().map(a=>{
         const u=S.users.find(x=>x.id===a.userId)||{};
-        return {Tanggal:fmtD(a.date),Nama:u.name||a.username,Jabatan:u.pos||'',Direktorat:u.dir||'',Status:a.status,Masuk:a.checkIn,Pulang:a.checkOut,Jam:Number(a.hours||0).toFixed(2),Keterangan:getAttKet(a).text};
+        return {Tanggal:fmtD(a.date),Nama:u.name||a.username,Jabatan:u.pos||'',Direktorat:u.dir||'',Status:a.status,Masuk:a.checkIn,Pulang:a.checkOut,Jam:Number(a.hours||0).toFixed(2),Keterangan:getAttKetDisplay(a).plainText};
       });
       const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.writeFile(wb,'Laporan_Presenza.xlsx');
