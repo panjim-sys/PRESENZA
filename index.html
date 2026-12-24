@@ -1125,6 +1125,105 @@
       }).catch(err=>showMsg('Gagal memuat data: '+err.message,'error'));
     }
 
+    function drawDash(){
+      if(document.getElementById('sbOrg'))sbOrg.textContent=S.st.orgName||'Mizan Amanah';
+      applyBrandLogo();
+      const sIn=S.st.scheduleIn||'08:30',sOut=S.st.scheduleOut||'16:30';
+      if(document.getElementById('heroName'))heroName.textContent=S.u?S.u.name:'-';
+      if(document.getElementById('heroPos'))heroPos.textContent=S.u?[S.u.pos,S.u.posDetail].filter(Boolean).join(' • ')||'-':'-';
+      if(document.getElementById('heroSched'))heroSched.textContent=`Jadwal: ${sIn} - ${sOut}`;
+
+      const rec=myToday();
+      const btn=document.getElementById('btnHeroAct');
+      const pickWrap=document.getElementById('stPickWrap');
+      if(!rec){
+        if(document.getElementById('heroStatus'))heroStatus.innerHTML='Status: <b>Belum Absen</b>';
+        if(document.getElementById('heroTimeInfo'))heroTimeInfo.textContent='';
+        if(btn){btn.textContent='Absen Masuk';btn.disabled=false;}
+      }else if(!rec.checkOut){
+        if(document.getElementById('heroStatus'))heroStatus.innerHTML=`Status: <b>${(ST_META[rec.status]||ST_META.WFO).lbl}</b> (Sudah Masuk)`;
+        if(document.getElementById('heroTimeInfo'))heroTimeInfo.textContent=`Masuk: ${rec.checkIn}`;
+        if(btn){btn.textContent='Absen Pulang';btn.disabled=false;}
+        if(pickWrap)pickWrap.classList.add('d-none');
+      }else{
+        if(document.getElementById('heroStatus'))heroStatus.innerHTML=`Status: <b>${(ST_META[rec.status]||ST_META.WFO).lbl}</b> (Selesai)`;
+        if(document.getElementById('heroTimeInfo'))heroTimeInfo.textContent=`Masuk: ${rec.checkIn} • Pulang: ${rec.checkOut}`;
+        if(btn){btn.textContent='Selesai';btn.disabled=true;}
+        if(pickWrap)pickWrap.classList.add('d-none');
+      }
+
+      const activeUsers=S.users.filter(u=>u.active);
+      const totalAmil=activeUsers.length||1;
+      const todayAtt=S.att.filter(a=>a.date===S.today);
+      const hadirList=todayAtt.filter(a=>['WFO','WFH','WFA','DINAS_LUAR'].includes(a.status)&&a.checkIn);
+      const izinCnt=todayAtt.filter(a=>a.status==='IZIN').length;
+      const sakitCnt=todayAtt.filter(a=>a.status==='SAKIT').length;
+      const cutiCnt=todayAtt.filter(a=>a.status==='CUTI').length;
+      const iscTotal=izinCnt+sakitCnt+cutiCnt;
+
+      if(document.getElementById('kpiTotal'))kpiTotal.textContent=S.users.length;
+      if(document.getElementById('kpiTotalSub'))kpiTotalSub.textContent=`${activeUsers.length} Aktif dari ${S.users.length} Amil`;
+      if(document.getElementById('kpiHadir'))kpiHadir.textContent=hadirList.length;
+      if(document.getElementById('kpiHadirSub'))kpiHadirSub.textContent=`Dari ${activeUsers.length} Amil`;
+      if(document.getElementById('kpiIsc'))kpiIsc.textContent=iscTotal;
+      if(document.getElementById('kpiIscSub'))kpiIscSub.textContent=`${izinCnt} Izin • ${sakitCnt} Sakit • ${cutiCnt} Cuti`;
+
+      const pct=Math.min(100,Math.round((hadirList.length/totalAmil)*100));
+      const dashOffset=251.2-(251.2*pct/100);
+      if(document.getElementById('ringBar'))ringBar.style.strokeDashoffset=dashOffset;
+      if(document.getElementById('ringPct'))ringPct.textContent=pct+'%';
+
+      if(document.getElementById('dRecent')){
+        const recent=S.att.slice(0,15);
+        dRecent.innerHTML=recent.length?recent.map(recHtml).join(''):'<div class="text-muted small text-center py-3">Belum ada aktivitas presensi.</div>';
+      }
+    }
+
+    function drawAtt(){
+      const sIn=S.st.scheduleIn||'08:30',sOut=S.st.scheduleOut||'16:30';
+      if(document.getElementById('aSched'))aSched.textContent=`Jadwal: ${sIn} - ${sOut}`;
+      const rec=myToday();
+      const btn=document.getElementById('btnAttAct');
+      if(btn){
+        if(!rec){btn.textContent='Absen Masuk';btn.disabled=false;}
+        else if(!rec.checkOut){btn.textContent='Absen Pulang';btn.disabled=false;}
+        else{btn.textContent='Selesai';btn.disabled=true;}
+      }
+      if(document.getElementById('aHist')){
+        const myAtt=S.att.filter(a=>a.userId===S.u.id);
+        aHist.innerHTML=myAtt.length?myAtt.map(recHtml).join(''):'<div class="text-muted small text-center py-3">Belum ada riwayat presensi.</div>';
+      }
+
+      const reqRow=(x,isApp)=>{
+        const badgeCls=x.status==='APPROVED'?'bg-success text-white':(x.status==='REJECTED'?'bg-danger text-white':'badge-pending-amber');
+        return `<div class="rec-item">
+          <div>
+            <div class="fw-bold small">${x.name||x.username} <span class="badge ${badgeCls} rounded-pill ms-1" style="font-size:.65rem">${x.status}</span></div>
+            <div class="text-muted" style="font-size:.72rem">${fmtD(x.start)} s/d ${fmtD(x.end)} • ${x.reason||'-'}</div>
+          </div>
+          ${isApp&&x.status==='PENDING'?`<div class="d-flex gap-1 flex-shrink-0">
+            <button class="btn btn-success btn-sm rounded-pill px-2 py-1" onclick="review('${x.id}','APPROVED')"><i class="bi bi-check-lg"></i></button>
+            <button class="btn btn-danger btn-sm rounded-pill px-2 py-1" onclick="review('${x.id}','REJECTED')"><i class="bi bi-x-lg"></i></button>
+          </div>`:''}
+        </div>`;
+      };
+
+      const isAdm=S.u&&S.u.role==='admin';
+      const myIzin=S.req.filter(x=>x.userId===S.u.id&&x.type==='IZIN');
+      const myCuti=S.req.filter(x=>x.userId===S.u.id&&x.type==='CUTI');
+      if(document.getElementById('iHist'))iHist.innerHTML=myIzin.length?myIzin.map(x=>reqRow(x,false)).join(''):'<div class="text-muted small text-center py-2">Belum ada pengajuan izin.</div>';
+      if(document.getElementById('cHist'))cHist.innerHTML=myCuti.length?myCuti.map(x=>reqRow(x,false)).join(''):'<div class="text-muted small text-center py-2">Belum ada pengajuan cuti.</div>';
+
+      if(document.getElementById('iAppWrap'))iAppWrap.classList.toggle('d-none',!isAdm);
+      if(document.getElementById('cAppWrap'))cAppWrap.classList.toggle('d-none',!isAdm);
+      if(isAdm){
+        const allIzin=S.req.filter(x=>x.type==='IZIN');
+        const allCuti=S.req.filter(x=>x.type==='CUTI');
+        if(document.getElementById('iApp'))iApp.innerHTML=allIzin.length?allIzin.map(x=>reqRow(x,true)).join(''):'<div class="text-muted small text-center py-2">Tidak ada pengajuan izin.</div>';
+        if(document.getElementById('cApp'))cApp.innerHTML=allCuti.length?allCuti.map(x=>reqRow(x,true)).join(''):'<div class="text-muted small text-center py-2">Tidak ada pengajuan cuti.</div>';
+      }
+    }
+
     function myToday(){return S.att.find(a=>a.userId===S.u.id&&a.date===S.today&&a.status!=='ALFA'&&a.checkIn);}
     function heroAction(){
       const rec=myToday();
