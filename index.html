@@ -124,83 +124,91 @@
     /* Mode Cetak / Print Friendly */
     .print-only{display:none}
     @media print {
-      .no-print,
-      header,
-      .topbar,
-      .bottom-nav,
-      .mobile-nav,
-      .sidebar,
-      #btnInstall {
-        display: none !important;
-      }
-      .print-only { display: block !important; }
-      body, .main {
-        padding: 0 !important;
-        margin: 0 !important;
-        background: #ffffff !important;
-      }
-      #p-rep canvas.print-hide-canvas {
-        display: none !important;
-      }
-      .print-chart-img {
-        display: block !important;
-        width: 100% !important;
-        height: auto !important;
-        max-height: 175px !important;
-        object-fit: contain !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-      #p-rep .card-ringkasan-status,
-      #p-rep #repSummaryCard {
-        page-break-before: always !important;
-        break-before: page !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-      /* Rapikan jarak antar baris di halaman 1 cetak agar Pie Chart tidak meluber ke halaman 2 */
-      #p-rep .row {
-        margin-bottom: 6px !important;
-      }
-      #p-rep .card-ui {
-        padding: 10px 12px !important;
-      }
-      /* Lepas batas tinggi & scroll pada Ringkasan Status (.scroll-list / #repSumList) */
-      #p-rep .card-ui,
-      #p-rep .scroll-list,
-      #p-rep #repSumList,
-      #p-rep #repSummaryCard,
-      #p-rep #repSummaryCard * {
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-      }
-      /* Hapus border & shadow kartu Detail Presensi (card-ui) dan lepas batas tinggi/overflow agar baris tidak terpotong */
-      #p-rep #repDetailCard,
-      #p-rep #repDetailCard *,
-      #p-rep .card-ui:has(table),
-      #p-rep .table-responsive {
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-      }
-      #p-rep #repDetailCard,
-      #p-rep .card-ui:has(table),
-      #p-rep .table-responsive {
-        border: 0 !important;
-        box-shadow: none !important;
-        outline: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
-      /* Cegah baris tabel terpotong di tengah halaman */
-      #p-rep tr {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-    }
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm;
+  }
+
+  /* Padatkan jarak antar elemen di Halaman 1 agar Ringkasan Status muat */
+  #p-rep .mb-3,
+  #p-rep .row.g-3 {
+    margin-bottom: 0.45rem !important;
+    --bs-gutter-y: 0.45rem;
+  }
+
+  #p-rep .card-ui {
+    padding: 0.55rem 0.75rem !important;
+    box-shadow: none !important;
+  }
+
+  /* Kecilkan sedikit tinggi grafik agar tidak menghabiskan Halaman 1 */
+  #p-rep .print-chart-img {
+    max-height: 135px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    display: block !important;
+  }
+
+  #p-rep div[style*="height:220px"],
+  #p-rep div[style*="height: 220px"] {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Ringkasan Status: NAIKKAN ke Halaman 1 & padatkan jarak barisnya */
+  #repSummaryCard {
+    page-break-before: auto !important;
+    break-before: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #repSumList,
+  #repSummaryCard .scroll-list {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #repSumList > div {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Detail Presensi: mulai rapi di Halaman 2, bebas border & baris tidak terpotong */
+  #repDetailCard {
+    page-break-before: always !important;
+    break-before: page !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #repDetailCard .table-responsive,
+  #repDetailCard > div {
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  #p-rep tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
   </style>
 </head>
 <body data-theme="red">
