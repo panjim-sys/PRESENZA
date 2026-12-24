@@ -158,15 +158,30 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      /* Lepas batas tinggi & scroll pada Ringkasan Status serta Detail Presensi saat cetak */
+      /* Lepas batas tinggi & scroll pada Ringkasan Status serta seluruh isinya saat cetak */
       #p-rep .card,
       #p-rep .card-body,
       #p-rep .table-responsive,
       #p-rep #repSummaryCard,
-      #p-rep #repSummary {
+      #p-rep #repSummary,
+      #p-rep #repSummary *,
+      #p-rep .card-ringkasan-status * {
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
+      }
+      /* Hapus border & shadow kartu Detail Presensi (serta tabelnya) agar clean saat cetak */
+      #p-rep .card:has(table),
+      #p-rep #repDetailCard {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      #p-rep .card:has(table) .card-body,
+      #p-rep #repDetailCard .card-body {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
       /* Cegah baris tabel terpotong di tengah halaman */
       #p-rep tr {
