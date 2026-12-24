@@ -158,33 +158,25 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      /* Lepas batas tinggi & scroll pada Ringkasan Status serta seluruh isinya saat cetak */
-      #p-rep .card,
-      #p-rep .card-body,
-      #p-rep .table-responsive,
+      /* Lepas batas tinggi & scroll pada Ringkasan Status (.scroll-list / #repSumList) */
+      #p-rep .card-ui,
+      #p-rep .scroll-list,
+      #p-rep #repSumList,
       #p-rep #repSummaryCard,
-      #p-rep #repSummary,
-      #p-rep #repSummary *,
-      #p-rep .card-ringkasan-status * {
+      #p-rep #repSummaryCard * {
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
       }
-      /* Hapus border & shadow kartu Detail Presensi (serta tabelnya) agar clean saat cetak */
-      #p-rep .card:has(table),
-      #p-rep .card-clean:has(table),
-      #p-rep .table-responsive,
+      /* Hapus border & shadow kartu Detail Presensi (card-ui) agar clean saat cetak */
       #p-rep #repDetailCard,
-      #p-rep #repTableWrap {
-        border: none !important;
+      #p-rep .card-ui:has(table),
+      #p-rep .table-responsive {
+        border: 0 !important;
         box-shadow: none !important;
+        outline: 0 !important;
         border-radius: 0 !important;
         background: transparent !important;
-        padding: 0 !important;
-      }
-      #p-rep .card:has(table) .card-body,
-      #p-rep .card-clean:has(table) .card-body,
-      #p-rep #repDetailCard .card-body {
         padding-left: 0 !important;
         padding-right: 0 !important;
       }
@@ -519,13 +511,13 @@
 
         <div class="row g-3">
           <div class="col-lg-3">
-            <div class="card-ui p-3 h-100">
+            <div id="repSummaryCard" class="card-ui p-3 h-100">
               <h6 class="fw-bold mb-2">Ringkasan Status</h6>
               <div id="repSumList" class="scroll-list"></div>
             </div>
           </div>
           <div class="col-lg-9">
-            <div class="card-ui print-plain p-3 h-100">
+            <div id="repDetailCard" class="card-ui print-plain p-3 h-100">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h6 class="fw-bold mb-0">Detail Presensi</h6>
                 <div class="d-flex align-items-center gap-2 no-print">
