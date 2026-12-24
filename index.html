@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Montserrat:wght@800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root{
@@ -831,7 +833,7 @@
   <!-- SCRIPT -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null};
+    const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null,attMap:null};
     const POS_LIST=['Manajer','Supervisor','Staff','Amil','Admin','Driver','Security'];
     const DIR_LIST=['Direktorat HR','Direktorat Operasional','Direktorat Keuangan','Direktorat Program','Direktorat Marketing'];
     function fillOrgSelects(){
@@ -1167,6 +1169,9 @@
       const u=S.users.find(x=>x.id===a.userId);
       const m=ST_META[a.status]||ST_META.WFO;
       const isAlfa=a.status==='ALFA';
+      const lat=parseFloat(a.lat),lng=parseFloat(a.lng);
+      const hasCoord=!isNaN(lat)&&!isNaN(lng);
+      const mapsUrl=hasCoord?`https://www.google.com/maps?q=${lat},${lng}`:'';
       if(!S.detModal)S.detModal=new bootstrap.Modal(detailModal);
       detTitle.textContent='Rincian Presensi';
       detSub.textContent=fmtD(a.date);
@@ -1182,7 +1187,14 @@
         <div class="det-row"><span class="det-lbl"><i class="bi bi-calendar3"></i>Tanggal</span><span class="det-val">${fmtD(a.date)}</span></div>
         <div class="det-row"><span class="det-lbl"><i class="bi bi-clock"></i>Masuk / Pulang</span><span class="det-val" style="font-family:'JetBrains Mono',monospace">${a.checkIn||'-'} / ${a.checkOut||'-'}</span></div>
         <div class="det-row"><span class="det-lbl"><i class="bi bi-info-circle"></i>Status Waktu</span><span class="det-val ${a.late?'text-danger':(a.checkIn?'text-success':'')}">${a.late?'Telat':(a.checkIn?'Tepat Waktu':m.sub)}</span></div>
-        <div class="det-row"><span class="det-lbl"><i class="bi bi-geo-alt"></i>Lokasi GPS</span><span class="det-val small">${a.addr||'-'}</span></div>
+        <div class="det-row"><span class="det-lbl"><i class="bi bi-geo-alt"></i>Lokasi GPS</span><span class="det-val small">${hasCoord?`<a href="${mapsUrl}" target="_blank" rel="noopener" class="text-decoration-none">${a.addr||`${lat}, ${lng}`} <i class="bi bi-box-arrow-up-right ms-1"></i></a>`:(a.addr||'-')}</span></div>
+        ${hasCoord?`<div class="pt-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="det-lbl" style="font-size:.78rem"><i class="bi bi-map"></i>Peta Lokasi Absen</span>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="small fw-semibold text-b text-decoration-none">Buka Google Maps <i class="bi bi-box-arrow-up-right"></i></a>
+          </div>
+          <div id="detMap" class="rounded-3 border overflow-hidden" style="height:175px;width:100%;z-index:1"></div>
+        </div>`:''}
         <div class="pt-2">
           <div class="det-lbl mb-1" style="font-size:.78rem"><i class="bi bi-chat-left-text"></i>Keterangan Lokasi / Aktivitas Tugas</div>
           <div class="det-note">${a.notes||'-'}</div>
@@ -1196,147 +1208,17 @@
       detDelBtn.classList.toggle('d-none',!canDel);
       detDelBtn.onclick=()=>delItem('att',a.id);
       S.detModal.show();
-    }
-
-    function openReqDetail(id){
-      const x=S.req.find(r=>r.id===id);
-      if(!x)return;
-      const isOk=x.status==='APPROVED',isRej=x.status==='REJECTED';
-      const stCls=isOk?'bg-success-subtle text-success':(isRej?'bg-danger-subtle text-danger':'badge-pending-amber');
-      const m=x.type==='CUTI'?ST_META.CUTI:ST_META.IZIN;
-      if(!S.detModal)S.detModal=new bootstrap.Modal(detailModal);
-      detTitle.textContent='Rincian Pengajuan '+x.type;
-      detSub.textContent=fmtD(x.start)+' – '+fmtD(x.end);
-      detBody.innerHTML=`
-        <div class="det-hero">
-          <div class="rec-ico" style="background:${m.bg};color:${m.fg}"><i class="bi ${m.ico}"></i></div>
-          <div class="flex-grow-1 min-w-0">
-            <div class="fw-bold text-truncate">${x.name}</div>
-            <div class="text-muted" style="font-size:.72rem">Pengajuan ${x.type}</div>
-          </div>
-          <span class="rec-badge ${stCls}">${x.status}</span>
-        </div>
-        <div class="det-row"><span class="det-lbl"><i class="bi bi-calendar-range"></i>Periode</span><span class="det-val">${fmtD(x.start)} – ${fmtD(x.end)}</span></div>
-        <div class="det-row"><span class="det-lbl"><i class="bi bi-person-check"></i>Penyetuju</span><span class="det-val">${x.approver||'-'}</span></div>
-        <div class="pt-2">
-          <div class="det-lbl mb-1" style="font-size:.78rem"><i class="bi bi-chat-left-text"></i>Alasan</div>
-          <div class="det-note">${x.reason||'-'}</div>
-        </div>
-      `;
-      const canDel=S.u&&S.u.role==='admin';
-      detDelBtn.classList.toggle('d-none',!canDel);
-      detDelBtn.onclick=()=>delItem('req',x.id);
-      S.detModal.show();
-    }
-
-    function delItem(kind,id){
-      const btn=detDelBtn;
-      btn.disabled=true;
-      const fn=kind==='req'?'apiDeleteRequest':'apiDeleteAttendance';
-      call(fn,id).then(r=>{
-        btn.disabled=false;
-        if(S.detModal)S.detModal.hide();
-        showMsg(r.message,r.ok?'success':'error');
-        if(r.ok)load();
-      }).catch(e=>{
-        btn.disabled=false;
-        showMsg(e.message,'error');
-      });
-    }
-
-    function drawDash(){
-      sbOrg.textContent=S.st.orgName||'Mizan Amanah';
-      applyBrandLogo();
-      heroName.textContent=S.u.name;
-      heroPos.textContent=[S.u.pos,S.u.posDetail].filter(Boolean).join(' - ');
-      const sched=`${S.st.scheduleIn||'08:30'} - ${S.st.scheduleOut||'16:30'}`;
-      heroSched.textContent='Jadwal: '+sched;
-      if(document.getElementById('aSched'))aSched.textContent='Jadwal: '+sched;
-
-      const rec=myToday();
-      const setBtn=(el,txt,dis)=>{if(!el)return;el.textContent=txt;el.disabled=dis;};
-      const pickWrap=document.getElementById('stPickWrap');
-      if(!rec){
-        heroStatus.innerHTML='Status: <b>Belum Absen</b>';
-        heroTimeInfo.textContent='Tekan Absen Masuk untuk memilih tipe presensi.';
-        setBtn(btnHeroAct,'Absen Masuk',false);
-        setBtn(document.getElementById('btnAttAct'),'Absen Masuk',false);
-      }else if(!rec.checkOut){
-        if(pickWrap)pickWrap.classList.add('d-none');
-        heroStatus.innerHTML=`Status: <b>${rec.status}</b> (${rec.late?'Telat':'Tepat Waktu'})`;
-        heroTimeInfo.textContent=`Masuk: ${rec.checkIn}`;
-        setBtn(btnHeroAct,'Absen Pulang',false);
-        setBtn(document.getElementById('btnAttAct'),'Absen Pulang',false);
-      }else{
-        if(pickWrap)pickWrap.classList.add('d-none');
-        heroStatus.innerHTML=`Status: <b>${rec.status}</b> • Selesai`;
-        heroTimeInfo.textContent=`Masuk: ${rec.checkIn} • Pulang: ${rec.checkOut}`;
-        setBtn(btnHeroAct,'Sudah Absen Pulang',true);
-        setBtn(document.getElementById('btnAttAct'),'Sudah Absen Pulang',true);
-      }
-
-      const activeUsers=S.users.filter(u=>u.active);
-      const todayAtt=S.att.filter(a=>a.date===S.today);
-      const hadir=todayAtt.filter(a=>['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)).length;
-      const izin=todayAtt.filter(a=>a.status==='IZIN').length;
-      const sakit=todayAtt.filter(a=>a.status==='SAKIT').length;
-      const cuti=todayAtt.filter(a=>a.status==='CUTI').length;
-      const total=S.users.length||1;
-      const pct=Math.min(100,Math.round((hadir/(activeUsers.length||1))*100));
-
-      kpiTotal.textContent=S.users.length;
-      kpiTotalSub.textContent=`${activeUsers.length} Aktif dari ${S.users.length} Amil`;
-      kpiHadir.textContent=hadir;
-      kpiHadirSub.textContent=`Dari ${activeUsers.length} Amil`;
-      kpiIsc.textContent=izin+sakit+cuti;
-      kpiIscSub.textContent=`${izin} Izin • ${sakit} Sakit • ${cuti} Cuti`;
-
-      const circ=251.2;
-      ringBar.style.strokeDashoffset=circ-(circ*pct/100);
-      ringPct.textContent=pct+'%';
-
-      const recent=S.att.slice(0,20);
-      dRecent.innerHTML=recent.length?recent.map(recHtml).join(''):'<div class="text-center text-muted small py-4">Belum ada aktivitas presensi.</div>';
-    }
-
-    function reqCardHtml(x,isApp){
-      const isOk=x.status==='APPROVED',isRej=x.status==='REJECTED';
-      const stCls=isOk?'bg-success-subtle text-success':(isRej?'bg-danger-subtle text-danger':'badge-pending-amber');
-      const m=x.type==='CUTI'?ST_META.CUTI:ST_META.IZIN;
-      return `<div class="rec-item clickable" onclick="openReqDetail('${x.id}')">
-        <div class="d-flex align-items-center gap-3 min-w-0">
-          <div class="rec-ico" style="background:${m.bg};color:${m.fg}"><i class="bi ${m.ico}"></i></div>
-          <div class="min-w-0">
-            <div class="fw-bold small text-truncate">${isApp?x.name:`${fmtD(x.start)} – ${fmtD(x.end)}`}</div>
-            <div class="text-muted text-truncate" style="font-size:.72rem">${isApp?`${fmtD(x.start)} – ${fmtD(x.end)} • `:''}${x.reason||'-'}</div>
-          </div>
-        </div>
-        <div class="d-flex align-items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()">
-          ${isApp&&x.status==='PENDING'
-            ?`<button class="btn btn-success btn-sm rounded-pill px-2 py-1" onclick="review('${x.id}','APPROVED')"><i class="bi bi-check-lg"></i></button>
-              <button class="btn btn-danger btn-sm rounded-pill px-2 py-1" onclick="review('${x.id}','REJECTED')"><i class="bi bi-x-lg"></i></button>`
-            :`<span class="rec-badge ${stCls}">${x.status}</span>`}
-        </div>
-      </div>`;
-    }
-
-    function drawAtt(){
-      const myRows=S.att.filter(a=>a.userId===S.u.id);
-      aHist.innerHTML=myRows.length?myRows.map(recHtml).join(''):'<div class="text-center text-muted small py-4">Belum ada riwayat presensi.</div>';
-
-      const myIzin=S.req.filter(x=>x.userId===S.u.id&&x.type==='IZIN');
-      const myCuti=S.req.filter(x=>x.userId===S.u.id&&x.type==='CUTI');
-      iHist.innerHTML=myIzin.length?myIzin.map(x=>reqCardHtml(x,false)).join(''):'<div class="text-center text-muted small py-3">Belum ada riwayat izin.</div>';
-      cHist.innerHTML=myCuti.length?myCuti.map(x=>reqCardHtml(x,false)).join(''):'<div class="text-center text-muted small py-3">Belum ada riwayat cuti.</div>';
-
-      const isAdm=S.u.role==='admin';
-      iAppWrap.classList.toggle('d-none',!isAdm);
-      cAppWrap.classList.toggle('d-none',!isAdm);
-      if(isAdm){
-        const appI=S.req.filter(x=>x.type==='IZIN');
-        const appC=S.req.filter(x=>x.type==='CUTI');
-        iApp.innerHTML=appI.length?appI.map(x=>reqCardHtml(x,true)).join(''):'<div class="text-center text-muted small py-3">Tidak ada pengajuan izin.</div>';
-        cApp.innerHTML=appC.length?appC.map(x=>reqCardHtml(x,true)).join(''):'<div class="text-center text-muted small py-3">Tidak ada pengajuan cuti.</div>';
+      if(S.attMap){try{S.attMap.remove();}catch(_){}S.attMap=null;}
+      if(hasCoord&&window.L){
+        setTimeout(()=>{
+          const el=document.getElementById('detMap');
+          if(!el)return;
+          const map=L.map(el,{zoomControl:true,attributionControl:false}).setView([lat,lng],16);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+          L.marker([lat,lng]).addTo(map).bindPopup(`<b>${u?u.name:a.username}</b><br>${a.checkIn||'-'}`).openPopup();
+          setTimeout(()=>map.invalidateSize(),200);
+          S.attMap=map;
+        },250);
       }
     }
 
