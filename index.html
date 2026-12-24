@@ -129,25 +129,85 @@
     margin: 8mm 10mm;
   }
 
-  /* Padatkan jarak antar elemen di Halaman 1 agar Ringkasan Status muat */
-  #p-rep .mb-3,
+  /* 1. Sembunyikan chrome aplikasi, navigasi, tombol, dan filter */
+  header,
+  nav,
+  .topbar,
+  .app-header,
+  .bottom-nav,
+  .no-print,
+  #authView,
+  #p-rep .filter-bar,
+  #p-rep form,
+  #p-rep button,
+  #p-rep .btn {
+    display: none !important;
+  }
+
+  /* 2. Reset wrapper utama agar tidak memotong halaman */
+  html,
+  body,
+  #app,
+  .main-wrap,
+  .content-wrap,
+  #p-rep {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  #p-rep.d-none {
+    display: block !important;
+  }
+
+  /* 3. Tampilkan kop surat cetak */
+  #p-rep .print-only {
+    display: block !important;
+    margin-bottom: 0.5rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  /* 4. Cegah grafik dobel: sembunyikan semua canvas, tampilkan <img> konversi */
+  #p-rep canvas {
+    display: none !important;
+  }
+
+  #p-rep .print-chart-img {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 150px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* 5. Padatkan jarak & lepaskan tinggi tetap pada kartu laporan */
+  #p-rep .row,
   #p-rep .row.g-3 {
-    margin-bottom: 0.45rem !important;
+    --bs-gutter-x: 0.5rem;
     --bs-gutter-y: 0.45rem;
+    margin-bottom: 0.45rem !important;
+  }
+
+  #p-rep .card-ui,
+  #p-rep [class*="col-"] > div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
   }
 
   #p-rep .card-ui {
     padding: 0.55rem 0.75rem !important;
-    box-shadow: none !important;
-  }
-
-  /* Kecilkan sedikit tinggi grafik agar tidak menghabiskan Halaman 1 */
-  #p-rep .print-chart-img {
-    max-height: 135px !important;
-    width: auto !important;
-    max-width: 100% !important;
-    margin: 0 auto !important;
-    display: block !important;
   }
 
   #p-rep div[style*="height:220px"],
@@ -156,22 +216,22 @@
     min-height: 0 !important;
   }
 
-  /* Ringkasan Status: NAIKKAN ke Halaman 1 & padatkan jarak barisnya */
-  #repSummaryCard {
-    page-break-before: auto !important;
-    break-before: auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+  /* 6. Ringkasan Status: tetap utuh tanpa terpotong scroll-list */
+  #repSummaryCard,
+  #repSummaryCard *,
+  #p-rep #repSumList,
+  #p-rep #repSumList *,
+  #p-rep .scroll-list {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
-  #repSumList,
-  #repSummaryCard .scroll-list {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
+  #repSummaryCard {
+    page-break-before: auto !important;
+    break-before: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   #repSumList > div {
@@ -181,13 +241,15 @@
     line-height: 1.2 !important;
   }
 
-  /* Detail Presensi: mulai rapi di Halaman 2, bebas border & baris tidak terpotong */
+  /* 7. Detail Presensi: mulai bersih di halaman baru tanpa border luar */
   #repDetailCard {
     page-break-before: always !important;
     break-before: page !important;
     border: 0 !important;
-    box-shadow: none !important;
+    border-width: 0 !important;
+    border-radius: 0 !important;
     outline: 0 !important;
+    box-shadow: none !important;
     background: transparent !important;
     padding: 0 !important;
     height: auto !important;
@@ -195,13 +257,27 @@
     overflow: visible !important;
   }
 
-  #repDetailCard .table-responsive,
-  #repDetailCard > div {
+  #repDetailCard > div,
+  #repDetailCard .table-responsive {
     border: 0 !important;
+    border-width: 0 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
-    overflow: visible !important;
-    max-height: none !important;
+    background: transparent !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
     height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #p-rep table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  #p-rep thead {
+    display: table-header-group !important;
   }
 
   #p-rep tr {
