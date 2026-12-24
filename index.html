@@ -124,8 +124,24 @@
     /* Mode Cetak / Print Friendly */
     .print-only{display:none}
     @media print {
-      .no-print { display: none !important; }
+      .no-print,
+      header,
+      .topbar,
+      .bottom-nav,
+      .mobile-nav,
+      .sidebar,
+      #btnInstall {
+        display: none !important;
+      }
       .print-only { display: block !important; }
+      body, .main {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      #p-rep canvas.print-hide-canvas {
+        display: none !important;
+      }
       .print-chart-img {
         display: block !important;
         width: 100% !important;
@@ -405,7 +421,7 @@
               <i id="printLogoIco" class="bi bi-building fs-1 text-b"></i>
               <div>
                 <h4 class="brand-title text-b mb-0 lh-1">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></h4>
-                <div class="small fw-semibold text-muted" style="line-height:1.25">by <span id="printOrgName">Mizan Amanah</span></div>
+                <div class="small fw-semibold text-muted" style="line-height:1.25"><span id="printOrgName">Mizan Amanah</span></div>
                 <div class="text-muted" style="font-size:.72rem" id="printKopAddr"></div>
               </div>
             </div>
@@ -1661,27 +1677,15 @@
       call('apiSaveSettings',p).then(r=>{hideProfModal('setModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
     }
 
-    window.addEventListener('beforeprint',()=>{
-      document.querySelectorAll('#p-rep canvas').forEach(cv=>{
-        try{
-          const img=document.createElement('img');
-          img.src=cv.toDataURL('image/png',1.0);
-          img.className='print-chart-img';
-          img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;';
-          cv.style.display='none';
-          cv.parentNode.insertBefore(img,cv.nextSibling);
-        }catch(_){}
-      });
-    });
-    window.addEventListener('afterprint',()=>{
-      document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
-      document.querySelectorAll('#p-rep canvas').forEach(cv=>cv.style.display='');
-    });
-
 function printReport(){
       try{
         // Hapus semua gambar grafik sementara sebelumnya agar tidak double/bertumpuk
         document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
+        document.querySelectorAll('#p-rep canvas').forEach(cv=>{
+          cv.classList.remove('print-hide-canvas');
+          cv.style.display='';
+        });
+
         const chartsObj=(typeof S!=='undefined'&&S&&S.charts)?S.charts:{};
         const ids=['repLine','repPie'];
         ids.forEach(k=>{
@@ -1695,7 +1699,7 @@ function printReport(){
             img.src=dataUrl;
             img.className='print-chart-img';
             img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;page-break-inside:avoid;';
-            cv.style.display='none';
+            cv.classList.add('print-hide-canvas');
             if(cv.parentNode) cv.parentNode.insertBefore(img,cv.nextSibling);
           }catch(err){
             console.warn('Gagal konversi grafik '+k+':',err);
@@ -1709,7 +1713,10 @@ function printReport(){
 
     function restorePrintCharts(){
       document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
-      document.querySelectorAll('#p-rep canvas').forEach(cv=>{cv.style.display='';});
+      document.querySelectorAll('#p-rep canvas').forEach(cv=>{
+        cv.classList.remove('print-hide-canvas');
+        cv.style.display='';
+      });
     }
 
     window.addEventListener('afterprint',restorePrintCharts);
