@@ -125,6 +125,18 @@
     .print-only{display:none}
     @media print {
   @page {
+    html,
+  body,
+  main,
+  .main,
+  #p-rep,
+  #repDetailCard,
+  #repDetailCard .table-responsive,
+  #repDetailCard table,
+  #repDetailCard tbody {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
     size: A4 portrait;
     margin: 7mm 9mm;
   }
