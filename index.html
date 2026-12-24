@@ -444,44 +444,6 @@
           <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Izin / Sakit / Cuti</div><div class="fw-bold fs-4" id="repKpiIsc" style="font-family:'JetBrains Mono',monospace">0/0/0</div></div></div>
           <div class="col-6 col-md-3"><div class="card-ui p-3"><div class="small text-muted mb-1">Alfa</div><div class="fw-bold fs-4 text-danger" id="repKpiAlfa" style="font-family:'JetBrains Mono',monospace">0</div></div></div>
         </div>
-          <div class="small text-muted" id="printKopAddr"></div>
-          <div class="small fw-semibold mt-1" id="printPeriod">Periode: -</div>
-        </div>
-
-        <div class="card-ui p-3 mb-3 no-print">
-          <div class="row g-2 align-items-end">
-            <div class="col-6 col-md-2">
-              <label class="form-label small fw-semibold mb-1">Mode</label>
-              <select id="repMode" class="form-select form-select-sm rounded-3" onchange="setRepMode()">
-                <option value="bulanan">Bulanan</option>
-                <option value="mingguan">Mingguan</option>
-                <option value="harian">Harian</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Dari</label><input id="repS" type="date" class="form-control form-control-sm rounded-3" onchange="load()"></div>
-            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Sampai</label><input id="repE" type="date" class="form-control form-control-sm rounded-3" onchange="load()"></div>
-            <div id="repUserWrap" class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Pengguna</label><select id="repUser" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
-            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Direktorat</label><select id="repDir" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
-            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Jabatan</label><select id="repPos" class="form-select form-select-sm rounded-3" onchange="drawRep()"><option value="">Semua</option></select></div>
-            <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Status</label>
-              <select id="repSt" class="form-select form-select-sm rounded-3" onchange="drawRep()">
-                <option value="">Semua</option><option value="WFO">WFO</option><option value="WFH">WFH</option><option value="WFA">WFA</option><option value="DINAS_LUAR">Dinas Luar</option><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="ALFA">Alfa</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-10 d-flex gap-2 justify-content-md-end">
-              <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="exportXls()"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
-              <button type="button" class="btn btn-b btn-sm rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak PDF</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="row g-2 mb-3">
-          <div class="col-6 col-md"><div class="card-ui p-3 text-center"><div class="small text-muted">Total Jam</div><div class="fw-bold fs-6" id="repKpiJam">0 Jam</div></div></div>
-          <div class="col-6 col-md"><div class="card-ui p-3 text-center"><div class="small text-muted">Tepat Waktu</div><div class="fw-bold fs-6 text-success" id="repKpiTepat">0</div></div></div>
-          <div class="col-4 col-md"><div class="card-ui p-3 text-center"><div class="small text-muted">Telat</div><div class="fw-bold fs-6 text-danger" id="repKpiTelat">0</div></div></div>
-          <div class="col-4 col-md"><div class="card-ui p-3 text-center"><div class="small text-muted">I/S/C</div><div class="fw-bold fs-6" id="repKpiIsc">0/0/0</div></div></div>
-          <div class="col-4 col-md"><div class="card-ui p-3 text-center"><div class="small text-muted">Alfa</div><div class="fw-bold fs-6 text-danger" id="repKpiAlfa">0</div></div></div>
-        </div>
 
         <div class="row g-3 mb-3">
           <div class="col-lg-8">
