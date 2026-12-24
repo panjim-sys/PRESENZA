@@ -435,7 +435,7 @@
             <div class="col-12 d-flex gap-2 justify-content-end pt-2 border-top mt-2">
               <button type="button" class="btn btn-b btn-sm rounded-pill px-3" onclick="load()"><i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang</button>
               <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="exportXls()"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="printReport()"><i class="bi bi-printer me-1"></i>Cetak</button>
             </div>
           </div>
         </div>
@@ -1673,6 +1673,41 @@
       document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
       document.querySelectorAll('#p-rep canvas').forEach(cv=>cv.style.display='');
     });
+
+function printReport(){
+  try{
+    document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
+    const chartsObj=(typeof S!=='undefined'&&S&&S.charts)?S.charts:{};
+    const ids=['repLine','repPie'];
+    ids.forEach(k=>{
+      const ch=chartsObj[k];
+      const cv=document.getElementById(k+'Chart');
+      if(!cv)return;
+      try{
+        const dataUrl=(ch&&typeof ch.toBase64Image==='function')?ch.toBase64Image('image/png',1):cv.toDataURL('image/png',1.0);
+        if(!dataUrl||dataUrl==='data:,')return;
+        const img=document.createElement('img');
+        img.src=dataUrl;
+        img.className='print-chart-img';
+        img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;page-break-inside:avoid;';
+        cv.style.display='none';
+        if(cv.parentNode) cv.parentNode.insertBefore(img,cv.nextSibling);
+      }catch(err){
+        console.warn('Gagal konversi grafik '+k+':',err);
+      }
+    });
+  }catch(e){
+    console.warn('printReport error:',e);
+  }
+  setTimeout(()=>window.print(),250);
+}
+
+function restorePrintCharts(){
+  document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
+  document.querySelectorAll('#p-rep canvas').forEach(cv=>{cv.style.display='';});
+}
+
+window.addEventListener('afterprint',restorePrintCharts);
   </script>
 </body>
 </html>
