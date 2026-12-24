@@ -129,6 +129,12 @@
     margin: 7mm 9mm;
   }
 
+  /* Paksa warna latar tetap tercetak saat Print / Save as PDF */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   /* Sembunyikan elemen non-cetak & utilitas print */
   .d-print-none,
   .no-print,
@@ -196,7 +202,7 @@
     display: block !important;
     width: auto !important;
     max-width: 100% !important;
-    max-height: 255px !important;
+    max-height: 225px !important;
     height: auto !important;
     margin: 0 auto !important;
     object-fit: contain !important;
@@ -252,7 +258,7 @@
     line-height: 1.25 !important;
   }
 
-  /* Detail Presensi: mulai bersih di halaman berikutnya tanpa border kotak luar */
+  /* Detail Presensi: mulai bersih di halaman berikutnya; judul tetap polos */
   #repDetailCard {
     page-break-before: always !important;
     break-before: page !important;
@@ -268,8 +274,23 @@
 
   #repDetailCard .table-responsive {
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: 8px !important;
     padding: 0 !important;
+    background: transparent !important;
+  }
+
+  /* === DISINI SISIPANNYA: warna latar khusus bagian di bawah judul Detail Presensi === */
+  #repDetailCard thead th,
+  #p-rep table thead th {
+    background-color: #fee2e2 !important; /* merah lembut khas PRESENZA; ganti #f1f5f9 jika mau abu tipis */
+    color: #0f172a !important;
+    border-bottom: 1.5px solid #fca5a5 !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  #repDetailCard tbody td {
+    background-color: #fffafa !important;
   }
 
   #p-rep thead {
