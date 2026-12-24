@@ -172,13 +172,18 @@
       }
       /* Hapus border & shadow kartu Detail Presensi (serta tabelnya) agar clean saat cetak */
       #p-rep .card:has(table),
-      #p-rep #repDetailCard {
+      #p-rep .card-clean:has(table),
+      #p-rep .table-responsive,
+      #p-rep #repDetailCard,
+      #p-rep #repTableWrap {
         border: none !important;
         box-shadow: none !important;
+        border-radius: 0 !important;
         background: transparent !important;
         padding: 0 !important;
       }
       #p-rep .card:has(table) .card-body,
+      #p-rep .card-clean:has(table) .card-body,
       #p-rep #repDetailCard .card-body {
         padding-left: 0 !important;
         padding-right: 0 !important;
