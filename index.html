@@ -557,11 +557,11 @@
             <textarea id="cR" class="form-control form-control-sm rounded-3 mb-2" rows="2" placeholder="Alasan cuti..." required></textarea>
             <div class="p-2 px-3 rounded-3 border bg-light mb-2">
   <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
-    <input id="cFormChk" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkNot.checked=false;cAjukanBtn.classList.add('d-none');}cKirimBtn.classList.toggle('d-none',!this.checked)">
+    <input id="cFormChk" class="form-check-input mt-0" type="checkbox" onchange="syncCutiBtns()">
     <span>Sudah isi form cuti</span>
   </label>
   <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
-    <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChk.checked=false;cKirimBtn.classList.add('d-none');cAjukanBtn.classList.toggle('d-none',!this.checked);}">
+    <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="syncCutiBtns('not')">
     <span>Belum</span>
   </label>
 </div>
@@ -1299,6 +1299,13 @@
     function ajukanFormCuti(){
       showMsg('Silakan isi form cuti terlebih dahulu, lalu centang "Sudah isi form cuti" untuk mengirim pengajuan.', 'info');
     }
+
+function syncCutiBtns(source){
+  if(source === 'not' && cFormChkNot.checked) cFormChk.checked = false;
+  if(source !== 'not' && cFormChk.checked) cFormChkNot.checked = false;
+  cKirimBtn.classList.toggle('d-none', !cFormChk.checked);
+  cAjukanBtn.classList.toggle('d-none', !cFormChkNot.checked);
+}
 
     function saveStInput(e){
       e.preventDefault();
