@@ -124,201 +124,29 @@
     /* Mode Cetak / Print Friendly */
     .print-only{display:none}
     @media print {
-  @page {
-    size: A4 portrait;
-    margin: 7mm 9mm;
-  }
-
-  /* Paksa warna latar tetap tercetak saat Print / Save as PDF */
-  *,
-  *::before,
-  *::after {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  /* Paksa seluruh halaman cetak berlatar putih bersih dari awal sampai akhir */
-  html,
-  body,
-  main,
-  .main,
-  #p-rep,
-  #repDetailCard,
-  #repDetailCard .table-responsive,
-  #repDetailCard table,
-  #repDetailCard tbody {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-  }
-
-  /* Sembunyikan elemen non-cetak & utilitas print */
-  .d-print-none,
-  .no-print,
-  .bottom-nav,
-  .print-hide-canvas,
-  #authView,
-  #p-rep form,
-  #p-rep button,
-  #p-rep .btn {
-    display: none !important;
-    position: static !important;
-  }
-
-  /* Tampilkan kop surat cetak */
-  #p-rep .print-only {
-    display: block !important;
-  }
-
-  /* Pastikan section laporan terbuka penuh */
-  #p-rep,
-  #p-rep.d-none {
-    display: block !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    box-shadow: none !important;
-  }
-
-  /* Lepas scroll/tinggi tetap agar tidak ada bagian terpotong */
-  #p-rep .scroll-list,
-  #p-rep .table-responsive,
-  #repSummaryCard,
-  #repSumList,
-  #repDetailCard {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-  }
-
-  /* Rapikan jarak row & kartu di Halaman 1 */
-  #p-rep .row,
-  #p-rep .row.g-3 {
-    --bs-gutter-x: 0.55rem;
-    --bs-gutter-y: 0.45rem;
-    margin-bottom: 0.45rem !important;
-  }
-
-  #p-rep .card-ui {
-    padding: 0.55rem 0.75rem !important;
-    margin-bottom: 0.45rem !important;
-    box-shadow: none !important;
-  }
-
-  /* Cegah grafik dobel: sembunyikan canvas, tampilkan gambar hasil konversi */
-  #p-rep canvas {
-    display: none !important;
-  }
-
-  #p-rep .print-chart-img {
-    display: block !important;
-    width: auto !important;
-    max-width: 100% !important;
-    max-height: 225px !important;
-    height: auto !important;
-    margin: 0 auto !important;
-    object-fit: contain !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  /* Tata letak 2 grafik berdampingan (kanan-kiri) */
-  #p-rep .print-charts-row,
-  #p-rep .row:has(#repTrendChart),
-  #p-rep .row:has(#repPieChart) {
-    display: grid !important;
-    grid-template-columns: 1.25fr 1fr !important;
-    gap: 0.55rem !important;
-    align-items: stretch !important;
-    margin-bottom: 0.45rem !important;
-  }
-
-  #p-rep .print-charts-row > [class*="col-"],
-  #p-rep .row:has(#repTrendChart) > [class*="col-"],
-  #p-rep .row:has(#repPieChart) > [class*="col-"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: none !important;
-    margin-bottom: 0 !important;
-  }
-
-  #p-rep .print-charts-row .card-ui,
-  #p-rep .row:has(#repTrendChart) .card-ui,
-  #p-rep .row:has(#repPieChart) .card-ui {
-    height: 100% !important;
-    margin-bottom: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-  }
-
-  /* Ringkasan Status: naik ke Halaman 1 & proporsional */
-  #repSummaryCard {
-    page-break-before: auto !important;
-    break-before: auto !important;
-    page-break-after: auto !important;
-    break-after: auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    margin-top: 0.25rem !important;
-  }
-
-  #repSumList > div {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-    font-size: 0.78rem !important;
-    line-height: 1.25 !important;
-  }
-
-  /* Detail Presensi: mulai bersih di halaman berikutnya; judul tetap polos */
-  #repDetailCard {
-    page-break-before: always !important;
-    break-before: page !important;
-    margin-top: 0 !important;
-    border: 0 !important;
-    border-width: 0 !important;
-    border-radius: 0 !important;
-    outline: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-  }
-
-  #repDetailCard .table-responsive {
-    border: 0 !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-  }
-
-  /* Warna latar khusus header kolom Detail Presensi saja */
-  #repDetailCard thead th,
-  #p-rep table thead th {
-    background-color: #fee2e2 !important;
-    color: #0f172a !important;
-    border-bottom: 1.5px solid #fca5a5 !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
-  }
-
-  #repDetailCard tbody td,
-  #p-rep table tbody td {
-    background-color: #ffffff !important;
-  }
-
-  #p-rep thead {
-    display: table-header-group !important;
-  }
-
-  #p-rep tr {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-}
+      @page { size: A4 portrait; margin: 7mm 9mm; }
+      *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body, main, .main, #p-rep, #repDetailCard, #repDetailCard .table-responsive, #repDetailCard table, #repDetailCard tbody { background: #ffffff !important; background-color: #ffffff !important; }
+      .d-print-none, .no-print, .bottom-nav, .print-hide-canvas, #authView, #p-rep form, #p-rep button, #p-rep .btn { display: none !important; position: static !important; }
+      #p-rep .print-only { display: block !important; }
+      #p-rep, #p-rep.d-none { display: block !important; width: 100% !important; height: auto !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; box-shadow: none !important; }
+      #p-rep .scroll-list, #p-rep .table-responsive, #repSummaryCard, #repSumList, #repDetailCard { height: auto !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; }
+      #p-rep .row, #p-rep .row.g-3 { --bs-gutter-x: 0.55rem; --bs-gutter-y: 0.45rem; margin-bottom: 0.45rem !important; }
+      #p-rep .card-ui { padding: 0.55rem 0.75rem !important; margin-bottom: 0.45rem !important; box-shadow: none !important; }
+      #p-rep canvas { display: none !important; }
+      #p-rep .print-chart-img { display: block !important; width: auto !important; max-width: 100% !important; max-height: 225px !important; height: auto !important; margin: 0 auto !important; object-fit: contain !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      #p-rep .print-charts-row, #p-rep .row:has(#repTrendChart), #p-rep .row:has(#repPieChart) { display: grid !important; grid-template-columns: 1.25fr 1fr !important; gap: 0.55rem !important; align-items: stretch !important; margin-bottom: 0.45rem !important; }
+      #p-rep .print-charts-row > [class*="col-"], #p-rep .row:has(#repTrendChart) > [class*="col-"], #p-rep .row:has(#repPieChart) > [class*="col-"] { width: 100% !important; max-width: 100% !important; flex: none !important; margin-bottom: 0 !important; }
+      #p-rep .print-charts-row .card-ui, #p-rep .row:has(#repTrendChart) .card-ui, #p-rep .row:has(#repPieChart) .card-ui { height: 100% !important; margin-bottom: 0 !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
+      #repSummaryCard { page-break-before: auto !important; break-before: auto !important; page-break-after: auto !important; break-after: auto !important; page-break-inside: avoid !important; break-inside: avoid !important; margin-top: 0.25rem !important; }
+      #repSumList > div { padding-top: 4px !important; padding-bottom: 4px !important; font-size: 0.78rem !important; line-height: 1.25 !important; }
+      #repDetailCard { page-break-before: always !important; break-before: page !important; margin-top: 0 !important; border: 0 !important; border-width: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; background: #ffffff !important; padding: 0 !important; }
+      #repDetailCard .table-responsive { border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: #ffffff !important; }
+      #repDetailCard thead th, #p-rep table thead th { background-color: #fee2e2 !important; color: #0f172a !important; border-bottom: 1.5px solid #fca5a5 !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+      #repDetailCard tbody td, #p-rep table tbody td { background-color: #ffffff !important; }
+      #p-rep thead { display: table-header-group !important; }
+      #p-rep tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+    }
   </style>
 </head>
 <body data-theme="red">
@@ -346,8 +174,8 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold" for="lPw">Kata Sandi</label>
-              <div class="input-group position-relative" style="z-index:2">
-                <input id="lPw" name="password" type="password" class="form-control rounded-start-3" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+              <div class="input-group">
+                <input id="lPw" name="password" type="password" class="form-control rounded-start-3" placeholder="Kata Sandi" autocomplete="current-password" required>
                 <button type="button" id="btnTogglePw" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false" onclick="togglePwVisibility('lPw','btnTogglePw')">
                   <i class="bi bi-eye"></i>
                 </button>
@@ -362,7 +190,14 @@
               <div class="col-6"><input id="rUser" class="form-control rounded-3" placeholder="Username" required></div>
               <div class="col-6"><input id="rEmail" type="email" class="form-control rounded-3" placeholder="Email" required></div>
             </div>
-            <div class="mb-2"><input id="rPw" type="password" class="form-control rounded-3" placeholder="Kata Sandi" required></div>
+            <div class="mb-2">
+              <div class="input-group">
+                <input id="rPw" type="password" class="form-control rounded-start-3" placeholder="Kata Sandi" required>
+                <button type="button" id="btnToggleRegPw" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false" onclick="togglePwVisibility('rPw','btnToggleRegPw')">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
             <div class="row g-2 mb-2">
               <div class="col-6">
                 <select id="rDir" class="form-select rounded-3" required>
@@ -416,18 +251,18 @@
     </aside>
 
     <header class="topbar no-print d-print-none">
-  <div class="d-flex align-items-center gap-2 d-lg-none">
-    <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center" style="color:var(--b)">
-      <img src="./logo-p.png" alt="Logo PRESENZA" style="width:26px;height:26px;object-fit:contain">
-    </span>
-    <span class="brand-title text-b fs-5">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></span>
-  </div>
-  <div class="d-none d-lg-block fw-bold" id="topTitle">Dashboard</div>
-  <div class="d-flex align-items-center gap-2">
-    <div class="top-clock" id="topClock">--:--:--</div>
-    <button id="btnInstall" class="btn btn-b btn-sm rounded-pill px-3" onclick="installApp()"><i class="bi bi-download me-1"></i>Install</button>
-  </div>
-</header>
+      <div class="d-flex align-items-center gap-2 d-lg-none">
+        <span id="tbLogoWrap" class="d-inline-flex align-items-center justify-content-center" style="color:var(--b)">
+          <img src="./logo-p.png" alt="Logo PRESENZA" style="width:26px;height:26px;object-fit:contain">
+        </span>
+        <span class="brand-title text-b fs-5">PRESENZ<svg class="a-nocross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="A"><polygon points="0,100 37,0 63,0 100,100 72,100 50,28 28,100"/></svg></span>
+      </div>
+      <div class="d-none d-lg-block fw-bold" id="topTitle">Dashboard</div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="top-clock" id="topClock">--:--:--</div>
+        <button id="btnInstall" class="btn btn-b btn-sm rounded-pill px-3" onclick="installApp()"><i class="bi bi-download me-1"></i>Install</button>
+      </div>
+    </header>
 
     <main class="main">
       <!-- DASHBOARD -->
@@ -752,11 +587,11 @@
     </main>
 
     <nav class="bottom-nav no-print d-print-none">
-  <button class="bn-item active" data-p="dash" onclick="go('dash')"><i class="bi bi-grid-fill"></i>Home</button>
-  <button class="bn-item" data-p="att" onclick="go('att')"><i class="bi bi-calendar-check-fill"></i>Presensi</button>
-  <button class="bn-item" data-p="rep" onclick="go('rep')"><i class="bi bi-file-earmark-bar-graph-fill"></i>Laporan</button>
-  <button class="bn-item" data-p="prof" onclick="go('prof')"><i class="bi bi-person-circle"></i>Profil</button>
-</nav>
+      <button class="bn-item active" data-p="dash" onclick="go('dash')"><i class="bi bi-grid-fill"></i>Home</button>
+      <button class="bn-item" data-p="att" onclick="go('att')"><i class="bi bi-calendar-check-fill"></i>Presensi</button>
+      <button class="bn-item" data-p="rep" onclick="go('rep')"><i class="bi bi-file-earmark-bar-graph-fill"></i>Laporan</button>
+      <button class="bn-item" data-p="prof" onclick="go('prof')"><i class="bi bi-person-circle"></i>Profil</button>
+    </nav>
   </div>
 
   <!-- MODAL KONFIRMASI ABSEN PULANG -->
@@ -899,8 +734,24 @@
           <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
-          <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi Baru</label><input id="ePw" type="password" class="form-control rounded-3" placeholder="Masukkan kata sandi baru" required></div>
-          <div class="mb-2"><label class="form-label small fw-semibold">Konfirmasi Kata Sandi Baru</label><input id="ePw2" type="password" class="form-control rounded-3" placeholder="Ulangi kata sandi baru" required></div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Kata Sandi Baru</label>
+            <div class="input-group">
+              <input id="ePw" type="password" class="form-control rounded-start-3" placeholder="Masukkan kata sandi baru" required>
+              <button type="button" id="btnToggleEPw" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false" onclick="togglePwVisibility('ePw','btnToggleEPw')">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Konfirmasi Kata Sandi Baru</label>
+            <div class="input-group">
+              <input id="ePw2" type="password" class="form-control rounded-start-3" placeholder="Ulangi kata sandi baru" required>
+              <button type="button" id="btnToggleEPw2" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false" onclick="togglePwVisibility('ePw2','btnToggleEPw2')">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="modal-footer border-top">
           <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
@@ -1018,6 +869,30 @@
       if(document.getElementById('repDir'))repDir.innerHTML=opt(DIR_LIST,'Semua');
     }
     fillOrgSelects();
+
+    function togglePwVisibility(inputId, btnId){
+      const inp=document.getElementById(inputId);
+      const btn=document.getElementById(btnId);
+      if(!inp)return;
+      const show=inp.type==='password';
+      inp.type=show?'text':'password';
+      if(btn){
+        btn.setAttribute('aria-pressed',show?'true':'false');
+        const ico=btn.querySelector('i');
+        if(ico)ico.className=show?'bi bi-eye-slash':'bi bi-eye';
+      }
+    }
+    function resetPwField(inputId, btnId){
+      const inp=document.getElementById(inputId);
+      const btn=document.getElementById(btnId);
+      if(inp){inp.value='';inp.type='password';}
+      if(btn){
+        btn.setAttribute('aria-pressed','false');
+        const ico=btn.querySelector('i');
+        if(ico)ico.className='bi bi-eye';
+      }
+    }
+
     const ST_META={
       WFO:{lbl:'WFO',sub:'Di Kantor',ico:'bi-building',bg:'#ffe4e6',fg:'#be123c'},
       WFH:{lbl:'WFH',sub:'Dari Rumah',ico:'bi-house-door',bg:'#dbeafe',fg:'#1d4ed8'},
@@ -1028,7 +903,7 @@
       CUTI:{lbl:'Cuti',sub:'Cuti Tahunan',ico:'bi-calendar-range',bg:'#e0e7ff',fg:'#4338ca'},
       ALFA:{lbl:'ALFA',sub:'Tanpa Keterangan',ico:'bi-exclamation-triangle',bg:'#fff',fg:'#b91c1c'}
     };
-    const API_URL='https://script.google.com/macros/s/AKfycbz6rK2RkKlAL7d4jnN1ot4vROL8YNCc51orescBtZfVffmBlR9wb0eTwT8OP74m7nqwvg/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
+    const API_URL='https://script.google.com/macros/s/AKfycbz6rK2RkKlAL7d4jnN1ot4vROL8YNCc51orescBtZfVffmBlR9wb0eTwT8OP74m7nqwvg/exec';
     const call=(fn,...args)=>fetch(API_URL,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -1097,20 +972,6 @@
         showMsg('Gunakan menu browser "Add to Home Screen" untuk memasang aplikasi.');
       }
     }
-
-function togglePwVisibility(inputId, btnId){
-      const inp=document.getElementById(inputId);
-      const btn=document.getElementById(btnId);
-      if(!inp)return;
-      const show=inp.type==='password';
-      inp.type=show?'text':'password';
-      if(btn){
-        btn.setAttribute('aria-pressed',show?'true':'false');
-        const ico=btn.querySelector('i');
-        if(ico)ico.className=show?'bi bi-eye-slash':'bi bi-eye';
-      }
-    }
-
     function doLogin(e){
       e.preventDefault();
       if(!S.gps){
@@ -1131,13 +992,7 @@ function togglePwVisibility(inputId, btnId){
         resetBtn();
         if(!r||!r.ok)return showMsg((r&&r.message)||'Login gagal.','error');
         S.u=r.user;
-        if(pwEl){pwEl.value='';pwEl.type='password';}
-        const pwBtn=document.getElementById('btnTogglePw');
-        if(pwBtn){
-          pwBtn.setAttribute('aria-pressed','false');
-          const ico=pwBtn.querySelector('i');
-          if(ico)ico.className='bi bi-eye';
-        }
+        resetPwField('lPw','btnTogglePw');
         authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
       }).catch(err=>{resetBtn();showMsg(err.message,'error');});
     }
@@ -1148,14 +1003,7 @@ function togglePwVisibility(inputId, btnId){
       S.editTargetId=null;
       S.stData={notes:'',photo:'',formDone:false};
       const form=document.getElementById('tabLogin');
-      const pwEl=document.getElementById('lPw');
-      if(pwEl){pwEl.value='';pwEl.type='password';}
-      const pwBtn=document.getElementById('btnTogglePw');
-      if(pwBtn){
-        pwBtn.setAttribute('aria-pressed','false');
-        const ico=pwBtn.querySelector('i');
-        if(ico)ico.className='bi bi-eye';
-      }
+      resetPwField('lPw','btnTogglePw');
       if(form&&!document.getElementById('lId')?.value)form.reset();
       document.body.classList.remove('has-sidebar');appShell.classList.add('d-none');authView.classList.remove('d-none');
     }
@@ -1172,13 +1020,6 @@ function togglePwVisibility(inputId, btnId){
       btn.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
     }
-
-document.addEventListener('click', function(ev){
-      const btn = ev.target.closest('#btnTogglePw');
-      if(!btn) return;
-      ev.preventDefault();
-      togglePwVisibility('lPw','btnTogglePw');
-    });
 
     function init(){
       stGrid.innerHTML=['WFO','WFH','WFA','DINAS_LUAR','IZIN','SAKIT'].map(k=>{
@@ -1846,126 +1687,4 @@ document.addEventListener('click', function(ev){
     }
     function calcTenure(join){
       if(!join)return '-';
-      const s=new Date(String(join).slice(0,10)+'T00:00:00');
-      if(isNaN(s))return '-';
-      const n=new Date();
-      let y=n.getFullYear()-s.getFullYear(),m=n.getMonth()-s.getMonth();
-      if(n.getDate()<s.getDate())m--;
-      if(m<0){y--;m+=12;}
-      if(y<0)return '0 bln';
-      return (y>0?y+' thn ':'')+m+' bln';
-    }
-    function applyBrandLogo(){
-      const url=S.st.logoUrl||'./logo-p.png';
-      try{if(S.st.logoUrl)localStorage.setItem('prz_logo',S.st.logoUrl);}catch(_){}
-      const setLogo=(el,sz)=>{
-        if(!el)return;
-        el.innerHTML=`<img src="${url}" alt="Logo" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:8px">`;
-      };
-      setLogo(document.getElementById('authLogoWrap'),68);
-      setLogo(document.getElementById('sbLogoWrap'),32);
-      setLogo(document.getElementById('tbLogoWrap'),26);
-    }
-    function drawProf(){
-      const isAdm=S.u.role==='admin';
-      profRoleBadge.textContent=isAdm?'Admin':'Amil';
-      profName.textContent=S.u.name||'-';
-      profPos.textContent=[S.u.pos,S.u.posDetail].filter(Boolean).join(' • ')||'-';
-      profDir.textContent=S.u.dir||'-';
-      profNik.textContent=S.u.nik||'-';
-      profEmail.textContent=S.u.email||'-';
-      profJoin.textContent=fmtD(S.u.joinDate);
-      profTenure.textContent=calcTenure(S.u.joinDate);
-      profMar.textContent=S.u.marital||'Belum Menikah';
-      profChild.textContent=(S.u.children||0)+' anak';
-      const init=(S.u.name||'A').trim().charAt(0).toUpperCase();
-      profAvatar.innerHTML=S.u.avatar?`<img src="${S.u.avatar}" class="w-100 h-100" style="object-fit:cover">`:init;
-
-      eName.value=S.u.name||'';eEmail.value=S.u.email||'';eUser.value=S.u.username||'';
-      eNik.value=S.u.nik||'';ePosD.value=S.u.posDetail||'';
-      eDir.value=S.u.dir||'';ePos.value=S.u.pos||'';
-      eJoin.value=S.u.joinDate||'';eMar.value=S.u.marital||'Belum Menikah';eCh.value=S.u.children||0;
-      S.tmpAvatar='';eAvatarFile.value='';
-
-      menuSet.classList.toggle('d-none',!isAdm);
-      menuUsr.classList.toggle('d-none',!isAdm);
-      profUsrCnt.textContent=S.users.length;
-      if(isAdm){
-        sOrg.value=S.st.orgName||'';sIn.value=S.st.scheduleIn||'08:30';
-        sOut.value=S.st.scheduleOut||'16:30';sTol.value=S.st.toleranceMin||'5';
-        sKop.value=S.st.letterheadUrl||'';S.tmpLogo='';sLogoFile.value='';
-        usrList.innerHTML=S.users.map(u=>`<div class="rec-item">
-          <div><div class="fw-bold small">${u.name} (${u.username})</div><div class="text-muted" style="font-size:.72rem">${u.pos} • ${u.active?'Aktif':'Nonaktif'}</div></div>
-          <div class="d-flex gap-1 flex-shrink-0">
-            <button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Edit" onclick="openEditMember('${u.id}')"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-sm ${u.active?'btn-outline-warning':'btn-outline-success'} rounded-pill px-2" onclick="call('apiToggleUser','${u.id}').then(r=>{showMsg(r.message);load();})">${u.active?'Nonaktifkan':'Aktifkan'}</button>
-            <button class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Hapus" onclick="deleteMember('${u.id}')"><i class="bi bi-trash3"></i></button>
-          </div>
-        </div>`).join('');
-      }
-    }
-    function saveProf(e){
-      e.preventDefault();
-      const targetId=S.editTargetId||S.u.id;
-      const p={userId:targetId,name:eName.value,email:eEmail.value,username:eUser.value,nik:eNik.value,dir:eDir.value,pos:ePos.value,posDetail:ePosD.value,joinDate:eJoin.value,marital:eMar.value,children:eCh.value};
-      if(S.tmpAvatar)p.avatar=S.tmpAvatar;
-      call('apiSaveProfile',p).then(r=>{S.editTargetId=null;hideProfModal('editModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
-    }
-    function savePw(e){
-      e.preventDefault();
-      if(ePw.value!==ePw2.value)return showMsg('Konfirmasi kata sandi tidak sama.','error');
-      call('apiSaveProfile',{userId:S.u.id,pass:ePw.value}).then(r=>{hideProfModal('pwModal');ePw.value='';ePw2.value='';showMsg(r.ok?'Kata sandi berhasil diperbarui.':r.message,r.ok?'success':'error');}).catch(err=>showMsg(err.message,'error'));
-    }
-    function saveSet(e){
-      e.preventDefault();
-      const p={orgName:sOrg.value,scheduleIn:sIn.value,scheduleOut:sOut.value,toleranceMin:sTol.value,letterheadUrl:sKop.value};
-      if(S.tmpLogo)p.logoUrl=S.tmpLogo;
-      call('apiSaveSettings',p).then(r=>{hideProfModal('setModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
-    }
-
-function printReport(){
-      try{
-        // Hapus semua gambar grafik sementara sebelumnya agar tidak double/bertumpuk
-        document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
-        document.querySelectorAll('#p-rep canvas').forEach(cv=>{
-          cv.classList.remove('print-hide-canvas');
-          cv.style.display='';
-        });
-
-        const chartsObj=(typeof S!=='undefined'&&S&&S.charts)?S.charts:{};
-        const ids=['repLine','repPie'];
-        ids.forEach(k=>{
-          const ch=chartsObj[k];
-          const cv=document.getElementById(k+'Chart');
-          if(!cv)return;
-          try{
-            const dataUrl=(ch&&typeof ch.toBase64Image==='function')?ch.toBase64Image('image/png',1):cv.toDataURL('image/png',1.0);
-            if(!dataUrl||dataUrl==='data:,')return;
-            const img=document.createElement('img');
-            img.src=dataUrl;
-            img.className='print-chart-img';
-            img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;page-break-inside:avoid;';
-            cv.classList.add('print-hide-canvas');
-            if(cv.parentNode) cv.parentNode.insertBefore(img,cv.nextSibling);
-          }catch(err){
-            console.warn('Gagal konversi grafik '+k+':',err);
-          }
-        });
-      }catch(e){
-        console.warn('printReport error:',e);
-      }
-      setTimeout(()=>window.print(),250);
-    }
-
-    function restorePrintCharts(){
-      document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
-      document.querySelectorAll('#p-rep canvas').forEach(cv=>{
-        cv.classList.remove('print-hide-canvas');
-        cv.style.display='';
-      });
-    }
-
-    window.addEventListener('afterprint',restorePrintCharts);
-  </script>
-</body>
-</html>
+      const s=new Date(String(join).slice(0,10)+'T0
