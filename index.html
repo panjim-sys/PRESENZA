@@ -1170,6 +1170,13 @@ function togglePwVisibility(inputId, btnId){
       btn.classList.add('active');
     }
 
+document.addEventListener('click', function(ev){
+      const btn = ev.target.closest('#btnTogglePw');
+      if(!btn) return;
+      ev.preventDefault();
+      togglePwVisibility('lPw','btnTogglePw');
+    });
+
     function init(){
       stGrid.innerHTML=['WFO','WFH','WFA','DINAS_LUAR','IZIN','SAKIT'].map(k=>{
         const m=ST_META[k];
