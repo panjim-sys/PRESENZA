@@ -569,7 +569,7 @@
   <button type="submit" id="cKirimBtn" class="btn btn-b btn-sm rounded-pill px-4 d-none">Kirim Cuti</button>
   <button type="button" id="cAjukanBtn" class="btn btn-outline-secondary btn-sm rounded-pill px-4 d-none" onclick="ajukanFormCuti()">Ajukan</button>
 </div>
-<button type="submit" id="cAjukanBtn" class="btn btn-b btn-sm rounded-pill px-4 d-none">Ajukan</button>
+
           </form>
           <div id="cAppWrap" class="card-ui p-3 mb-3 d-none">
             <h6 class="fw-bold mb-2">Persetujuan Cuti (Admin)</h6>
@@ -1602,7 +1602,14 @@ function delItem(kind, id) {
       call('apiRequest',p).then(r=>{
         if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||'Kirim';}
         showMsg(r.message,r.ok?'success':'error');
-        if(r.ok){e.target.reset();load();}
+        if(r.ok){
+          e.target.reset();
+          if(type==='CUTI'){
+            cKirimBtn.classList.add('d-none');
+            cAjukanBtn.classList.add('d-none');
+          }
+          load();
+        }
       }).catch(err=>{
         if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||'Kirim';}
         showMsg(err.message,'error');
