@@ -228,33 +228,33 @@
 
   /* Tata letak 2 grafik berdampingan (kanan-kiri) */
   #p-rep .print-charts-row,
-  #p-rep .row:has(#repTrendChart),
-  #p-rep .row:has(#repPieChart) {
-    display: grid !important;
-    grid-template-columns: 1.25fr 1fr !important;
-    gap: 0.55rem !important;
-    align-items: stretch !important;
-    margin-bottom: 0.45rem !important;
-  }
+#p-rep .row:has(#repLineChart),
+#p-rep .row:has(#repPieChart) {
+  display: grid !important;
+  grid-template-columns: 1.25fr 1fr !important;
+  gap: 0.55rem !important;
+  align-items: stretch !important;
+  margin-bottom: 0.45rem !important;
+}
 
-  #p-rep .print-charts-row > [class*="col-"],
-  #p-rep .row:has(#repTrendChart) > [class*="col-"],
-  #p-rep .row:has(#repPieChart) > [class*="col-"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: none !important;
-    margin-bottom: 0 !important;
-  }
+#p-rep .print-charts-row > [class*="col-"],
+#p-rep .row:has(#repLineChart) > [class*="col-"],
+#p-rep .row:has(#repPieChart) > [class*="col-"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
+  margin-bottom: 0 !important;
+}
 
-  #p-rep .print-charts-row .card-ui,
-  #p-rep .row:has(#repTrendChart) .card-ui,
-  #p-rep .row:has(#repPieChart) .card-ui {
-    height: 100% !important;
-    margin-bottom: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-  }
+#p-rep .print-charts-row .card-ui,
+#p-rep .row:has(#repLineChart) .card-ui,
+#p-rep .row:has(#repPieChart) .card-ui {
+  height: 100% !important;
+  margin-bottom: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
 
   /* Ringkasan Status: naik ke Halaman 1 & proporsional */
   #repSummaryCard {
@@ -556,16 +556,16 @@
             </div>
             <textarea id="cR" class="form-control form-control-sm rounded-3 mb-2" rows="2" placeholder="Alasan cuti..." required></textarea>
             <div class="p-2 px-3 rounded-3 border bg-light mb-2">
-              <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
-                <input id="cFormChk" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkNot.checked=false;cAjukanBtn.classList.add('d-none');}">
-                <span>Sudah isi form cuti</span>
-              </label>
-              <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
-                <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChk.checked=false;}cAjukanBtn.classList.toggle('d-none',!this.checked)">
-                <span>Belum</span>
-              </label>
-            </div>
-            <button type="submit" id="cAjukanBtn" class="btn btn-b btn-sm rounded-pill px-4 d-none">Ajukan</button>
+  <label class="form-check d-flex align-items-center gap-2 mb-1 small" style="cursor:pointer">
+    <input id="cFormChk" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChkNot.checked=false;}cAjukanBtn.classList.toggle('d-none',!this.checked)">
+    <span>Sudah isi form cuti</span>
+  </label>
+  <label class="form-check d-flex align-items-center gap-2 mb-0 small" style="cursor:pointer">
+    <input id="cFormChkNot" class="form-check-input mt-0" type="checkbox" onchange="if(this.checked){cFormChk.checked=false;cAjukanBtn.classList.add('d-none');}">
+    <span>Belum</span>
+  </label>
+</div>
+<button type="submit" id="cAjukanBtn" class="btn btn-b btn-sm rounded-pill px-4 d-none">Ajukan</button>
           </form>
           <div id="cAppWrap" class="card-ui p-3 mb-3 d-none">
             <h6 class="fw-bold mb-2">Persetujuan Cuti (Admin)</h6>
@@ -1023,7 +1023,7 @@
       CUTI:{lbl:'Cuti',sub:'Cuti Tahunan',ico:'bi-calendar-range',bg:'#e0e7ff',fg:'#4338ca'},
       ALFA:{lbl:'ALFA',sub:'Tanpa Keterangan',ico:'bi-exclamation-triangle',bg:'#fff',fg:'#b91c1c'}
     };
-    const API_URL='https://script.google.com/macros/s/AKfycbz6rK2RkKlAL7d4jnN1ot4vROL8YNCc51orescBtZfVffmBlR9wb0eTwT8OP74m7nqwvg/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
+    const API_URL='https://script.google.com/macros/s/AKfycbz2nIA7l1RQstYpOQOhIiYjPfnuGkYXX2zasBQMs2rywQ_ppLctNsulM4obbCg5XqoEOw/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
     const call=(fn,...args)=>fetch(API_URL,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -1569,8 +1569,23 @@
       }
     }
 
+function delItem(kind, id) {
+  if (!S.u || S.u.role !== 'admin') return;
+  const fn = kind === 'req' ? 'apiDeleteRequest' : 'apiDeleteAttendance';
+  call(fn, id)
+    .then(r => {
+      showMsg((r && r.message) || 'Data dihapus.', r && r.ok ? 'success' : 'error');
+      if (S.detModal) S.detModal.hide();
+      if (!r || r.ok) load();
+    })
+    .catch(err => showMsg(err.message, 'error'));
+}
+
     function reqSend(e,type){
       e.preventDefault();
+      if (type === 'CUTI' && !cFormChk.checked) {
+        return showMsg('Silakan isi form cuti terlebih dahulu dan centang "Sudah isi form cuti".', 'error');
+    }
       const btn=e.target.querySelector('button[type="submit"], button:not([type])');
       if(btn){btn.disabled=true;btn.dataset.orig=btn.textContent;btn.textContent='Mengirim...';}
       const p=type==='CUTI'
@@ -1626,7 +1641,7 @@
     function getAttKetDisplay(a){
       const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
       const info=typeof getAttKet==='function'?getAttKet(a):null;
-      const rawNote=(a.note||a.reason||a.keterangan||a.alasan||'').toString().trim();
+      const rawNote = (a.notes || a.note || a.reason || a.keterangan || a.alasan || '').toString().trim();
 
       let label='-';
       let cls='text-muted';
