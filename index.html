@@ -1138,6 +1138,9 @@ function togglePwVisibility(inputId, btnId){
           const ico=pwBtn.querySelector('i');
           if(ico)ico.className='bi bi-eye';
         }
+        authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
+      }).catch(err=>{resetBtn();showMsg(err.message,'error');});
+    }
     function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value.trim(),username:rUser.value.trim(),email:rEmail.value.trim(),password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value.trim()}).then(r=>showMsg(r.message));}
     function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m.trim()).then(r=>showMsg(r.message));}
     function logout(){
