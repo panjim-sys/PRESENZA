@@ -228,7 +228,7 @@
 
   /* Tata letak 2 grafik berdampingan (kanan-kiri) */
   #p-rep .print-charts-row,
-  #p-rep .row:has(#repLineChart),
+  #p-rep .row:has(#repTrendChart),
   #p-rep .row:has(#repPieChart) {
     display: grid !important;
     grid-template-columns: 1.25fr 1fr !important;
@@ -238,7 +238,7 @@
   }
 
   #p-rep .print-charts-row > [class*="col-"],
-  #p-rep .row:has(#repLineChart) > [class*="col-"],
+  #p-rep .row:has(#repTrendChart) > [class*="col-"],
   #p-rep .row:has(#repPieChart) > [class*="col-"] {
     width: 100% !important;
     max-width: 100% !important;
@@ -247,7 +247,7 @@
   }
 
   #p-rep .print-charts-row .card-ui,
-  #p-rep .row:has(#repLineChart) .card-ui,
+  #p-rep .row:has(#repTrendChart) .card-ui,
   #p-rep .row:has(#repPieChart) .card-ui {
     height: 100% !important;
     margin-bottom: 0 !important;
@@ -1557,21 +1557,16 @@
       S.detModal.show();
       if(S.attMap){try{S.attMap.remove();}catch(_){}S.attMap=null;}
       if(hasCoord&&window.L){
-        setTimeout(()=>map.invalidateSize(),200);
+        setTimeout(()=>{
+          const el=document.getElementById('detMap');
+          if(!el)return;
+          const map=L.map(el,{zoomControl:true,attributionControl:false}).setView([lat,lng],16);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+          L.marker([lat,lng]).addTo(map).bindPopup(`<b>${u?u.name:a.username}</b><br>${a.checkIn||'-'}`).openPopup();
+          setTimeout(()=>map.invalidateSize(),200);
           S.attMap=map;
         },250);
       }
-    }
-
-    function delItem(kind, id){
-      if(!S.u || S.u.role !== 'admin') return;
-      const fn = kind === 'att' ? 'apiDeleteAttendance' : 'apiDeleteRequest';
-      if(!confirm('Yakin ingin menghapus data ini?')) return;
-      call(fn, id).then(r=>{
-        if(S.detModal) S.detModal.hide();
-        showMsg(r.message || 'Data berhasil dihapus.', r.ok ? 'success' : 'error');
-        if(r.ok) load();
-      }).catch(err=>showMsg('Gagal menghapus: '+err.message, 'error'));
     }
 
     function reqSend(e,type){
@@ -1631,7 +1626,7 @@
     function getAttKetDisplay(a){
       const isHadir=['WFO','WFA','WFH','DINAS_LUAR'].includes(a.status)&&a.checkIn;
       const info=typeof getAttKet==='function'?getAttKet(a):null;
-      const rawNote=(a.notes||a.note||a.reason||a.keterangan||a.alasan||'').toString().trim();
+      const rawNote=(a.note||a.reason||a.keterangan||a.alasan||'').toString().trim();
 
       let label='-';
       let cls='text-muted';
