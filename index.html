@@ -339,10 +339,16 @@
           <li class="nav-item"><button class="nav-link rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#tabReg">Daftar</button></li>
         </ul>
         <div class="tab-content">
-          <form id="tabLogin" class="tab-pane fade show active" onsubmit="doLogin(event)">
-            <div class="mb-2"><label class="form-label small fw-semibold">Username / Email</label><input id="lId" class="form-control rounded-3" placeholder="Username atau Email" required></div>
-            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi</label><input id="lPw" type="password" class="form-control rounded-3" placeholder="Kata Sandi" required></div>
-            <button class="btn btn-b w-100 rounded-pill py-2 mb-2">Masuk</button>
+          <form id="tabLogin" class="tab-pane fade show active" onsubmit="doLogin(event)" autocomplete="on">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" for="lId">Username / Email</label>
+              <input id="lId" name="username" type="text" class="form-control rounded-3" placeholder="Masukkan username/email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" for="lPw">Kata Sandi</label>
+              <input id="lPw" name="password" type="password" class="form-control rounded-3" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-b w-100 rounded-pill py-2 mb-2">Masuk</button>
             <div class="text-center"><button type="button" class="btn btn-link btn-sm text-decoration-none text-muted" onclick="doReset()">Lupa kata sandi?</button></div>
           </form>
           <form id="tabReg" class="tab-pane fade" onsubmit="doReg(event)">
@@ -1092,19 +1098,36 @@
         checkGpsOnLoad();
         return showMsg('GPS perangkat belum aktif. Silakan aktifkan GPS/Lokasi terlebih dahulu agar bisa login.','error');
       }
+      const idEl=document.getElementById('lId');
+      const pwEl=document.getElementById('lPw');
+      const loginId=(idEl?idEl.value:'').trim();
+      const loginPw=pwEl?pwEl.value:'';
+      if(!loginId||!loginPw)return showMsg('Masukkan username/email dan kata sandi.','error');
+
       const btn=e.target.querySelector('button[type="submit"], button:not([type])');
       if(btn){btn.disabled=true;btn.dataset.orig=btn.textContent;btn.textContent='Memproses...';}
       const resetBtn=()=>{if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||'Masuk';}};
 
-      call('apiLogin',lId.value,lPw.value).then(r=>{
+      call('apiLogin',loginId,loginPw).then(r=>{
         resetBtn();
         if(!r||!r.ok)return showMsg((r&&r.message)||'Login gagal.','error');
-        S.u=r.user;authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
+        S.u=r.user;
+        if(pwEl)pwEl.value='';
+        authView.classList.add('d-none');appShell.classList.remove('d-none');document.body.classList.add('has-sidebar');init();load();
       }).catch(err=>{resetBtn();showMsg(err.message,'error');});
     }
-    function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value,username:rUser.value,email:rEmail.value,password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value}).then(r=>showMsg(r.message));}
-    function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m).then(r=>showMsg(r.message));}
-    function logout(){S.u=null;document.body.classList.remove('has-sidebar');appShell.classList.add('d-none');authView.classList.remove('d-none');}
+    function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value.trim(),username:rUser.value.trim(),email:rEmail.value.trim(),password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value.trim()}).then(r=>showMsg(r.message));}
+    function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m.trim()).then(r=>showMsg(r.message));}
+    function logout(){
+      S.u=null;
+      S.editTargetId=null;
+      S.stData={notes:'',photo:'',formDone:false};
+      const form=document.getElementById('tabLogin');
+      const pwEl=document.getElementById('lPw');
+      if(pwEl)pwEl.value='';
+      if(form&&!document.getElementById('lId')?.value)form.reset();
+      document.body.classList.remove('has-sidebar');appShell.classList.add('d-none');authView.classList.remove('d-none');
+    }
 
     function go(p){
       ['dash','att','rep','prof'].forEach(k=>document.getElementById('p-'+k).classList.toggle('d-none',k!==p));
