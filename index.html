@@ -2140,14 +2140,7 @@ function drawChartWithWhiteBg(chartInstance, canvasEl) {
   }
   return src;
 }
-      try{
-        tctx.drawImage(canvasEl, 0, 0, w, h);
-        return tmp.toDataURL('image/png', 1.0);
-      }catch(_){
-        return ctx ? canvasEl.toDataURL('image/png', 1.0) : '';
-      }
-    }
-
+      
     function printReport(){
       try{
         document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
