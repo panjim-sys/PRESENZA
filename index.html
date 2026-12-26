@@ -44,7 +44,22 @@
 
     /* Auth */
     .auth-wrap{position:fixed;inset:0;height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:24px;background:url('./bg-login.jpg') center/cover no-repeat, linear-gradient(135deg,var(--bl),#fff 55%,var(--bg))}
-    .auth-card{width:100%;max-width:440px;height:100%;max-height:100%;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:32px 28px 24px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+    .auth-card{
+  width:100%;
+  max-width:440px;
+  height:auto;
+  max-height:calc(100dvh - 48px);
+  background:#fff;
+  border:1px solid var(--ln);
+  border-radius:22px;
+  padding:24px 28px 20px;
+  box-shadow:0 12px 32px rgba(15,23,42,.08);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:14px;
+  overflow:visible;
+}
     .auth-card .nav-pills .nav-link{color:var(--mu);font-weight:700;transition:.15s}
     .auth-card .nav-pills .nav-link.active{background:var(--b)!important;color:#fff!important}
 
