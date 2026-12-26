@@ -917,6 +917,13 @@
             <div class="col-md-6"><label class="form-label small fw-semibold">Tanggal Masuk</label><input id="eJoin" type="date" class="form-control rounded-3"></div>
             <div class="col-md-6"><label class="form-label small fw-semibold">Status Pernikahan</label><select id="eMar" class="form-select rounded-3"><option>Belum Menikah</option><option>Menikah</option></select></div>
             <div class="col-md-6"><label class="form-label small fw-semibold">Jumlah Anak</label><input id="eCh" type="number" min="0" class="form-control rounded-3"></div>
+            <div class="col-md-6 d-none" id="eRoleWrap">
+              <label class="form-label small fw-semibold">Role Akun</label>
+              <select id="eRole" class="form-select rounded-3">
+                <option value="amil">Amil</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="modal-footer border-top">
@@ -2021,6 +2028,14 @@ function delItem(kind, id) {
       eDir.value=u.dir||'';ePos.value=u.pos||'';
       eJoin.value=u.joinDate||'';eMar.value=u.marital||'Belum Menikah';eCh.value=u.children||0;
       S.tmpAvatar='';eAvatarFile.value='';
+
+      const isAdm = S.u && S.u.role === 'admin';
+      const roleWrap = document.getElementById('eRoleWrap');
+      const roleSel = document.getElementById('eRole');
+      if(roleWrap && roleSel){
+        roleWrap.classList.toggle('d-none', !isAdm);
+        roleSel.value = String(u.role || 'amil').toLowerCase() === 'admin' ? 'admin' : 'amil';
+      }
     }
     function openEditMember(uid){
       if(!S.u||S.u.role!=='admin')return;
@@ -2140,6 +2155,9 @@ function delItem(kind, id) {
       e.preventDefault();
       const targetId=S.editTargetId||S.u.id;
       const p={userId:targetId,name:eName.value,email:eEmail.value,username:eUser.value,nik:eNik.value,dir:eDir.value,pos:ePos.value,posDetail:ePosD.value,joinDate:eJoin.value,marital:eMar.value,children:eCh.value};
+      if(S.u && S.u.role === 'admin' && document.getElementById('eRole')){
+        p.role = document.getElementById('eRole').value === 'admin' ? 'admin' : 'amil';
+      }
       if(S.tmpAvatar)p.avatar=S.tmpAvatar;
       call('apiSaveProfile',p).then(r=>{S.editTargetId=null;hideProfModal('editModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
     }
