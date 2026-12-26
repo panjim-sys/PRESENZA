@@ -1357,18 +1357,30 @@ function togglePw(inputId, iconId){
       r.readAsDataURL(f);
     }
 
-    const DINAS_FORM_URL = 'https://docs.google.com/forms/d/e/https://forms.zohopublic.com/LAZMizanAmanah/form/SuratPerintahPerjalananDInas/formperma/p_Q48oFLhKcCcDNAQKOsS65s5fWVpgM0-Jq_sKXT0nc/viewform';
+    function openExternalUrl(url){
+      const clean = String(url || '').trim();
+      if(!/^https?:\/\//i.test(clean)){
+        return showMsg('URL form Dinas Luar belum diatur dengan valid.', 'error');
+      }
+      const a = document.createElement('a');
+      a.href = clean;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
 
     function goAjukanFromModal(){
       const curSt = (document.getElementById('dStatus')?.value || '').toUpperCase();
       stopStCam();
-      if(S.stModal)S.stModal.hide();
       if(curSt === 'DINAS_LUAR'){
         const url = (S.st && S.st.dinasFormUrl) || DINAS_FORM_URL;
-        const win = window.open(url, '_blank', 'noopener,noreferrer');
-        if(!win) showMsg('Popup diblokir browser. Izinkan popup atau buka link form Dinas Luar secara manual.', 'info');
+        openExternalUrl(url);
+        if(S.stModal)S.stModal.hide();
         return;
       }
+      if(S.stModal)S.stModal.hide();
       go('att');
       const btn=document.querySelector('#p-att .seg-tabs .seg-btn:nth-child(2)');
       if(btn)attTab('i',btn);
