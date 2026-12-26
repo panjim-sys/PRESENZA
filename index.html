@@ -62,20 +62,22 @@
 }
 
 @media (max-width: 576px){
-      .auth-wrap{
-        overflow-y:auto;
-        align-items:flex-start;
-        padding:14px;
-      }
-      .auth-card{
-        max-height:none;
-        padding:18px 18px 22px;
-        gap:10px;
-        margin:auto 0;
-      }
-      .auth-card .pt-5{padding-top:0.5rem!important;}
-      .auth-card .pb-4{padding-bottom:0.5rem!important;}
-    }
+  .auth-wrap{
+    overflow-y:auto;
+    align-items:flex-start;
+    padding:12px;
+  }
+  .auth-card{
+    max-height:none;
+    padding:14px 16px 18px;
+    gap:8px;
+    margin:0 auto;
+    overflow-y:auto;
+  }
+  .auth-card .pt-5{padding-top:0.25rem!important;}
+  .auth-card .my-3{margin-top:0.4rem!important;margin-bottom:0.4rem!important;}
+  .auth-card .pb-4{padding-bottom:0.25rem!important;}
+}
 
     .auth-card .nav-pills .nav-link{color:var(--mu);font-weight:700;transition:.15s}
     .auth-card .nav-pills .nav-link.active{background:var(--b)!important;color:#fff!important}
@@ -2134,25 +2136,20 @@ function delItem(kind, id) {
     }
 
 function drawChartWithWhiteBg(chartInstance, canvasEl){
-      if(!canvasEl) return '';
-      const ctx = canvasEl.getContext('2d');
-      const w = canvasEl.width || canvasEl.clientWidth;
-      const h = canvasEl.height || canvasEl.clientHeight;
-      if(!w || !h) return '';
+  if(!canvasEl) return '';
+  const w = canvasEl.width || canvasEl.clientWidth;
+  const h = canvasEl.height || canvasEl.clientHeight;
+  if(!w || !h) return '';
 
-      const tmp = document.createElement('canvas');
-      tmp.width = w;
-      tmp.height = h;
-      const tctx = tmp.getContext('2d');
-      tctx.fillStyle = '#ffffff';
-      tctx.fillRect(0, 0, w, h);
-
-      if(chartInstance && typeof chartInstance.toBase64Image === 'function'){
-        const src = chartInstance.toBase64Image('image/png', 1);
-        if(src && src !== 'data:,'){
-          return src;
-        }
-      }
+  let src = '';
+  if(chartInstance && typeof chartInstance.toBase64Image === 'function'){
+    src = chartInstance.toBase64Image('image/png', 1);
+  }
+  if(!src || src === 'data:,'){
+    try{ src = canvasEl.toDataURL('image/png', 1.0); }catch(_){ return ''; }
+  }
+  return src;
+}
       try{
         tctx.drawImage(canvasEl, 0, 0, w, h);
         return tmp.toDataURL('image/png', 1.0);
@@ -2176,7 +2173,6 @@ function drawChartWithWhiteBg(chartInstance, canvasEl){
           const cv=document.getElementById(k+'Chart');
           if(!cv)return;
           try{
-            if(ch && typeof ch.resize === 'function') ch.resize();
             const dataUrl = drawChartWithWhiteBg(ch, cv);
             if(!dataUrl||dataUrl==='data:,')return;
             const img=document.createElement('img');
