@@ -802,6 +802,32 @@
     </div>
   </div>
 
+<!-- MODAL PILIH ADMIN WA (DINAS LUAR) -->
+  <div class="modal fade det-modal" id="waPickModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content" style="max-width:360px;margin:0 auto">
+        <div class="det-head">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-whatsapp fs-5"></i>
+            <div>
+              <h6 class="fw-bold mb-0">Pilih Admin WhatsApp</h6>
+              <div class="opacity-75" style="font-size:.7rem">Pengajuan Form Dinas Luar</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3 d-grid gap-2">
+          <button type="button" id="btnWaAdmin1" class="btn btn-b rounded-pill py-2" onclick="pickAdminWa(0)">
+            <i class="bi bi-whatsapp me-1"></i>Admin 1
+          </button>
+          <button type="button" id="btnWaAdmin2" class="btn btn-outline-secondary rounded-pill py-2" onclick="pickAdminWa(1)">
+            <i class="bi bi-whatsapp me-1"></i>Admin 2
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL NOTIFIKASI MODERN -->
   <div class="modal fade" id="msgModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -1188,6 +1214,7 @@ function togglePw(inputId, iconId){
       S.u=null;
       S.editTargetId=null;
       S.stData={notes:'',photo:'',formDone:false};
+      pendingWaText='';
       const form=document.getElementById('tabLogin');
       const pwEl=document.getElementById('lPw');
       const eyeEl=document.getElementById('lPwEye');
@@ -1357,10 +1384,15 @@ function togglePw(inputId, iconId){
       r.readAsDataURL(f);
     }
 
-    const ADMIN_WA_PHONE = '628814533753'; // format internasional tanpa '+' atau spasi
+    const ADMIN_WA_LIST = [
+      { label: 'Admin 1', phone: '628814533753' },
+      { label: 'Admin 2', phone: '6285173074501' } // ganti dengan nomor Admin 2
+    ];
+    let pendingWaText = '';
+    let waPickModalInst = null;
 
-    function openWhatsAppAdmin(text){
-      const rawPhone = String((S.st && S.st.adminWa) || ADMIN_WA_PHONE).replace(/\D/g, '');
+    function openWhatsAppByPhone(phone, text){
+      const rawPhone = String(phone || '').replace(/\D/g, '');
       if(!rawPhone){
         return showMsg('Nomor WhatsApp admin belum diatur.', 'error');
       }
@@ -1374,29 +1406,47 @@ function togglePw(inputId, iconId){
       a.remove();
     }
 
+    function pickAdminWa(idx){
+      const adm = ADMIN_WA_LIST[idx];
+      if(!adm) return;
+      openWhatsAppByPhone(adm.phone, pendingWaText);
+      if(waPickModalInst) waPickModalInst.hide();
+    }
+
     function goAjukanFromModal(){
       const curSt = (document.getElementById('dStatus')?.value || '').toUpperCase();
       const note = (document.getElementById('stMNote')?.value || '').trim();
       stopStCam();
+
       if(curSt === 'DINAS_LUAR'){
         const nama = S.u ? S.u.name : '-';
         const pos = S.u && S.u.pos ? S.u.pos : '-';
         const tgl = fmtD(S.today || new Date().toISOString().slice(0, 10));
-        const msg = [
-          'Assalamu\'alaikum Admin, saya ingin mengajukan form Dinas Luar di PRESENZA.',
+        pendingWaText = [
+          "Assalamu'alaikum Admin, saya ingin mengajukan form Dinas Luar di PRESENZA.",
           `Nama: ${nama}`,
           `Jabatan: ${pos}`,
           `Tanggal: ${tgl}`,
           `Keterangan: ${note || '-'}`
         ].join('\n');
-        openWhatsAppAdmin(msg);
-        if(S.stModal)S.stModal.hide();
+
+        if(S.stModal) S.stModal.hide();
+        const el = document.getElementById('waPickModal');
+        if(el){
+          if(!waPickModalInst) waPickModalInst = new bootstrap.Modal(el);
+          const b1 = document.getElementById('btnWaAdmin1');
+          const b2 = document.getElementById('btnWaAdmin2');
+          if(b1) b1.innerHTML = `<i class="bi bi-whatsapp me-1"></i>${ADMIN_WA_LIST[0]?.label || 'Admin 1'}`;
+          if(b2) b2.innerHTML = `<i class="bi bi-whatsapp me-1"></i>${ADMIN_WA_LIST[1]?.label || 'Admin 2'}`;
+          waPickModalInst.show();
+        }
         return;
       }
-      if(S.stModal)S.stModal.hide();
+
+      if(S.stModal) S.stModal.hide();
       go('att');
-      const btn=document.querySelector('#p-att .seg-tabs .seg-btn:nth-child(2)');
-      if(btn)attTab('i',btn);
+      const btn = document.querySelector('#p-att .seg-tabs .seg-btn:nth-child(2)');
+      if(btn) attTab('i', btn);
     }
 
     function ajukanFormCuti(){
