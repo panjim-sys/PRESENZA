@@ -1357,13 +1357,16 @@ function togglePw(inputId, iconId){
       r.readAsDataURL(f);
     }
 
-    function openExternalUrl(url){
-      const clean = String(url || '').trim();
-      if(!/^https?:\/\//i.test(clean)){
-        return showMsg('URL form Dinas Luar belum diatur dengan valid.', 'error');
+    const ADMIN_WA_PHONE = '628814533753'; // format internasional tanpa '+' atau spasi
+
+    function openWhatsAppAdmin(text){
+      const rawPhone = String((S.st && S.st.adminWa) || ADMIN_WA_PHONE).replace(/\D/g, '');
+      if(!rawPhone){
+        return showMsg('Nomor WhatsApp admin belum diatur.', 'error');
       }
+      const url = `https://wa.me/${rawPhone}?text=${encodeURIComponent(text || '')}`;
       const a = document.createElement('a');
-      a.href = clean;
+      a.href = url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       document.body.appendChild(a);
@@ -1373,10 +1376,20 @@ function togglePw(inputId, iconId){
 
     function goAjukanFromModal(){
       const curSt = (document.getElementById('dStatus')?.value || '').toUpperCase();
+      const note = (document.getElementById('stMNote')?.value || '').trim();
       stopStCam();
       if(curSt === 'DINAS_LUAR'){
-        const url = (S.st && S.st.dinasFormUrl) || DINAS_FORM_URL;
-        openExternalUrl(url);
+        const nama = S.u ? S.u.name : '-';
+        const pos = S.u && S.u.pos ? S.u.pos : '-';
+        const tgl = fmtD(S.today || new Date().toISOString().slice(0, 10));
+        const msg = [
+          'Assalamu\'alaikum Admin, saya ingin mengajukan form Dinas Luar di PRESENZA.',
+          `Nama: ${nama}`,
+          `Jabatan: ${pos}`,
+          `Tanggal: ${tgl}`,
+          `Keterangan: ${note || '-'}`
+        ].join('\n');
+        openWhatsAppAdmin(msg);
         if(S.stModal)S.stModal.hide();
         return;
       }
