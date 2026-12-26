@@ -362,8 +362,14 @@
               <div class="col-6"><input id="rUser" class="form-control rounded-3" placeholder="Username" required></div>
               <div class="col-6"><input id="rEmail" type="email" class="form-control rounded-3" placeholder="Email" required></div>
             </div>
-            <div class="mb-2"><input id="rPw" type="password" class="form-control rounded-3" placeholder="Kata Sandi" required></div>
-            <div class="row g-2 mb-2">
+            <div class="mb-2">
+  <div class="input-group">
+    <input id="rPw" type="password" class="form-control rounded-start-3" placeholder="Kata Sandi" required>
+    <button type="button" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi" onclick="togglePw('rPw','rPwEye')">
+      <i id="rPwEye" class="bi bi-eye"></i>
+    </button>
+  </div>
+</div>
               <div class="col-6">
                 <select id="rDir" class="form-select rounded-3" required>
                   <option value="">Pilih Direktorat</option>
@@ -903,8 +909,24 @@
           <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
-          <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi Baru</label><input id="ePw" type="password" class="form-control rounded-3" placeholder="Masukkan kata sandi baru" required></div>
-          <div class="mb-2"><label class="form-label small fw-semibold">Konfirmasi Kata Sandi Baru</label><input id="ePw2" type="password" class="form-control rounded-3" placeholder="Ulangi kata sandi baru" required></div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Kata Sandi Baru</label>
+            <div class="input-group">
+              <input id="ePw" type="password" class="form-control rounded-start-3" placeholder="Masukkan kata sandi baru" required>
+              <button type="button" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan kata sandi baru" onclick="togglePw('ePw','ePwEye')">
+                <i id="ePwEye" class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Konfirmasi Kata Sandi Baru</label>
+            <div class="input-group">
+              <input id="ePw2" type="password" class="form-control rounded-start-3" placeholder="Ulangi kata sandi baru" required>
+              <button type="button" class="btn btn-outline-secondary rounded-end-3 px-3" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi" onclick="togglePw('ePw2','ePw2Eye')">
+                <i id="ePw2Eye" class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="modal-footer border-top">
           <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
@@ -1105,6 +1127,15 @@
     function toggleLoginPw(){
       const inp = document.getElementById('lPw');
       const ico = document.getElementById('lPwEye');
+      if(!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if(ico) ico.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+
+function togglePw(inputId, iconId){
+      const inp = document.getElementById(inputId);
+      const ico = document.getElementById(iconId);
       if(!inp) return;
       const isHidden = inp.type === 'password';
       inp.type = isHidden ? 'text' : 'password';
@@ -1932,7 +1963,18 @@ function delItem(kind, id) {
     function savePw(e){
       e.preventDefault();
       if(ePw.value!==ePw2.value)return showMsg('Konfirmasi kata sandi tidak sama.','error');
-      call('apiSaveProfile',{userId:S.u.id,pass:ePw.value}).then(r=>{hideProfModal('pwModal');ePw.value='';ePw2.value='';showMsg(r.ok?'Kata sandi berhasil diperbarui.':r.message,r.ok?'success':'error');}).catch(err=>showMsg(err.message,'error'));
+      call('apiSaveProfile',{userId:S.u.id,pass:ePw.value}).then(r=>{
+  hideProfModal('pwModal');
+  ePw.value='';
+  ePw2.value='';
+  ['ePw','ePw2'].forEach(id=>{
+    const el=document.getElementById(id);
+    const ic=document.getElementById(id+'Eye');
+    if(el) el.type='password';
+    if(ic) ic.className='bi bi-eye';
+  });
+  showMsg(r.ok?'Kata sandi berhasil diperbarui.':r.message,r.ok?'success':'error');
+}).catch(err=>showMsg(err.message,'error'));
     }
     function saveSet(e){
       e.preventDefault();
