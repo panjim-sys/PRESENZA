@@ -2117,14 +2117,23 @@ function delItem(kind, id) {
         sOrg.value=S.st.orgName||'';sIn.value=S.st.scheduleIn||'08:30';
         sOut.value=S.st.scheduleOut||'16:30';sTol.value=S.st.toleranceMin||'5';
         sKop.value=S.st.letterheadUrl||'';S.tmpLogo='';sLogoFile.value='';
-        usrList.innerHTML=S.users.map(u=>`<div class="rec-item">
-          <div><div class="fw-bold small">${u.name} (${u.username})</div><div class="text-muted" style="font-size:.72rem">${u.pos} • ${u.active?'Aktif':'Nonaktif'}</div></div>
-          <div class="d-flex gap-1 flex-shrink-0">
-            <button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Edit" onclick="openEditMember('${u.id}')"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-sm ${u.active?'btn-outline-warning':'btn-outline-success'} rounded-pill px-2" onclick="call('apiToggleUser','${u.id}').then(r=>{showMsg(r.message);load();})">${u.active?'Nonaktifkan':'Aktifkan'}</button>
-            <button class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Hapus" onclick="deleteMember('${u.id}')"><i class="bi bi-trash3"></i></button>
-          </div>
-        </div>`).join('');
+        usrList.innerHTML=S.users.map(u=>{
+          const isMemberAdmin=String(u.role||'').toLowerCase()==='admin';
+          const roleBadge=isMemberAdmin
+            ?'<span class="badge rounded-pill ms-1" style="background:var(--bl);color:var(--b);font-size:.65rem">Admin</span>'
+            :'<span class="badge rounded-pill bg-light text-muted border ms-1" style="font-size:.65rem">Amil</span>';
+          return `<div class="rec-item">
+            <div>
+              <div class="fw-bold small">${u.name} (${u.username})${roleBadge}</div>
+              <div class="text-muted" style="font-size:.72rem">${u.pos||'-'} • ${u.active?'Aktif':'Nonaktif'}</div>
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0">
+              <button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Edit" onclick="openEditMember('${u.id}')"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm ${u.active?'btn-outline-warning':'btn-outline-success'} rounded-pill px-2" onclick="call('apiToggleUser','${u.id}').then(r=>{showMsg(r.message);load();})">${u.active?'Nonaktifkan':'Aktifkan'}</button>
+              <button class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Hapus" onclick="deleteMember('${u.id}')"><i class="bi bi-trash3"></i></button>
+            </div>
+          </div>`;
+        }).join('');
       }
     }
     function saveProf(e){
