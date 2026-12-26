@@ -1146,6 +1146,11 @@
       const eyeEl=document.getElementById('lPwEye');
       if(pwEl){pwEl.value='';pwEl.type='password';}
       if(eyeEl){eyeEl.className='bi bi-eye';}
+      if(form&&!document.getElementById('lId')?.value)form.reset();
+      document.body.classList.remove('has-sidebar');
+      appShell.classList.add('d-none');
+      authView.classList.remove('d-none');
+    }
 
     function go(p){
       ['dash','att','rep','prof'].forEach(k=>document.getElementById('p-'+k).classList.toggle('d-none',k!==p));
