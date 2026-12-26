@@ -569,7 +569,7 @@
               <div class="small opacity-90 mb-1" id="aSched">Jadwal: 08:30 - 16:30</div>
               <div class="fw-bold fs-4" id="aClock" style="font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums">--:--:--</div>
             </div>
-            <button id="btnAttAct" class="btn btn-hero" onclick="heroAction()">Absen Masuk</button>
+            <button id="btnAttAct" class="btn btn-hero" onclick="goToDashAbsen()">Absen Masuk</button>
           </div>
           <div class="card-ui p-3">
             <h6 class="fw-bold mb-2">Riwayat Presensi Saya</h6>
@@ -1251,6 +1251,21 @@
       btn.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
     }
+
+function goToDashAbsen(){
+  go('dash');
+  setTimeout(() => {
+    const rec = myToday();
+    const pickWrap = document.getElementById('stPickWrap');
+    const hero = document.querySelector('#p-dash .status-hero');
+    if(!rec && pickWrap){
+      pickWrap.classList.remove('d-none');
+      pickWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }else if(hero){
+      hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 80);
+}
 
     function init(){
       stGrid.innerHTML=['WFO','WFH','WFA','DINAS_LUAR','IZIN','SAKIT'].map(k=>{
