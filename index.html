@@ -1270,6 +1270,39 @@
       });
     }
 
+function logout(){
+  try{
+    S.u = null;
+    S.editTargetId = null;
+    S.stData = { notes:'', photo:'', formDone:false };
+    if(typeof pendingWaText !== 'undefined') pendingWaText = '';
+    if(typeof stopStCam === 'function') stopStCam();
+
+    ['outModal','msgModal','detailModal','stInputModal','waPickModal'].forEach(id=>{
+      const el = document.getElementById(id);
+      const inst = el && window.bootstrap ? bootstrap.Modal.getInstance(el) : null;
+      if(inst) inst.hide();
+    });
+
+    const form = document.getElementById('tabLogin');
+    const pwEl = document.getElementById('lPw');
+    const eyeEl = document.getElementById('lPwEye');
+    if(pwEl){ pwEl.value = ''; pwEl.type = 'password'; }
+    if(eyeEl){ eyeEl.className = 'bi bi-eye'; }
+    if(form && !document.getElementById('lId')?.value) form.reset();
+
+    const loginTabBtn = document.querySelector('[data-bs-target="#tabLogin"]');
+    if(loginTabBtn && window.bootstrap){
+      bootstrap.Tab.getOrCreateInstance(loginTabBtn).show();
+    }
+  }finally{
+    document.body.classList.remove('has-sidebar');
+    if(typeof appShell !== 'undefined') appShell.classList.add('d-none');
+    if(typeof authView !== 'undefined') authView.classList.remove('d-none');
+  }
+}
+window.logout = logout;
+
     function go(p){
       ['dash','att','rep','prof'].forEach(k=>document.getElementById('p-'+k).classList.toggle('d-none',k!==p));
       document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
