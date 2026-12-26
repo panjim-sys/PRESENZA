@@ -1238,7 +1238,9 @@ function togglePw(inputId, iconId){
     }
 
     function openStInputModal(k){
-      const m=ST_META[k]||ST_META.WFO;
+      const key = ST_META[k] ? k : 'WFO';
+      if(document.getElementById('dStatus')) dStatus.value = key;
+      const m = ST_META[key];
       if(!S.stModal)S.stModal=new bootstrap.Modal(stInputModal);
       stMHeadIco.className='bi '+m.ico+' fs-5';
       stMTitle.textContent='Presensi '+m.lbl;
@@ -1252,8 +1254,8 @@ function togglePw(inputId, iconId){
       stMHeroBadge.style.background=m.bg;
       stMHeroBadge.style.color=m.fg;
 
-      const isFormType=(k==='IZIN'||k==='DINAS_LUAR');
-      const isSakit=(k==='SAKIT');
+      const isFormType=(key ==='IZIN'||key ==='DINAS_LUAR');
+      const isSakit=(key ==='SAKIT');
       stMNoteLbl.textContent=isSakit?'Keterangan Sakit':'Keterangan Lokasi / Aktivitas Tugas';
       stMNote.placeholder=isSakit?'Tuliskan keluhan atau keterangan sakit...':'Tuliskan lokasi atau aktivitas tugas...';
       stMPhotoLbl.textContent=isFormType?'Foto Surat':(isSakit?'Foto Surat Dokter (opsional)':'Foto');
@@ -1285,8 +1287,9 @@ function togglePw(inputId, iconId){
         S.stStream=null;
       }
       if(document.getElementById('stMCamWrap'))stMCamWrap.classList.add('d-none');
-      if(document.getElementById('stMCapBtn'))stMCapBtn.classList.add('d-none');
+      if(document.getElementById('stMCapBtn'))stMCamBtn?.classList.add('d-none');
     }
+    document.getElementById('stInputModal')?.addEventListener('hidden.bs.modal', stopStCam);
 
     function startStCam(){
       const isMobile=/Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(window.matchMedia('(max-width:767px)').matches&&'ontouchstart' in window);
@@ -1374,17 +1377,24 @@ function syncCutiBtns(source){
 }
 
     function saveStInput(e){
-      e.preventDefault();
-      stopStCam();
-      S.stData.notes=stMNote.value.trim();
-      S.stData.formDone=stMFormChk.checked;
-      if(S.stModal)S.stModal.hide();
-      attend('IN');
-    }
+  e.preventDefault();
+  const curSt = (document.getElementById('dStatus')?.value || 'WFO');
+  const noteVal = stMNote.value.trim();
+  const formVal = !!stMFormChk.checked;
+  if ((curSt === 'IZIN' || curSt === 'DINAS_LUAR') && !S.stData.photo && !formVal) {
+    return showMsg('Lampirkan foto surat atau centang sudah isi form terlebih dahulu.', 'error');
+  }
+  stopStCam();
+  S.stData.notes = noteVal;
+  S.stData.formDone = formVal;
+  if (S.stModal) S.stModal.hide();
+  attend('IN');
+}
 
     function load(){
       if(!S.u)return;
       call('apiBootstrap',S.u.id,repS.value,repE.value).then(r=>{
+        if (!r || r.ok === false) return showMsg((r && r.message) || 'Gagal memuat data.', 'error');
         S.st=r.settings||{};S.users=r.users||[];S.att=r.attendance||[];S.req=r.requests||[];S.today=r.today;
         if(r.currentUser)S.u=r.currentUser;
         drawDash();drawAtt();drawRep();drawProf();
@@ -1495,6 +1505,7 @@ function syncCutiBtns(source){
     }
 
     function drawAtt(){
+      if (!S.u) return;
       const sIn=S.st.scheduleIn||'08:30',sOut=S.st.scheduleOut||'16:30';
       if(document.getElementById('aSched'))aSched.textContent=`Jadwal: ${sIn} - ${sOut}`;
       const rec=myToday();
@@ -1711,6 +1722,7 @@ function delItem(kind, id) {
     }
 
     function getFilteredRep(){
+      if (!S.u) return [];
       const isAdm=S.u&&S.u.role==='admin';
       const uid=isAdm?repUser.value:S.u.id;
       const pos=repPos.value, dir=repDir.value, st=repSt.value;
@@ -2030,7 +2042,14 @@ function printReport(){
       }catch(e){
         console.warn('printReport error:',e);
       }
-      setTimeout(()=>window.print(),250);
+      const logoEl = document.getElementById('printLogoImg');
+      const triggerPrint = () => setTimeout(() => window.print(), 250);
+      if (logoEl && !logoEl.classList.contains('d-none') && logoEl.src && !logoEl.complete) {
+        logoEl.addEventListener('load', triggerPrint, { once: true });
+        logoEl.addEventListener('error', triggerPrint, { once: true });
+      } else {
+        triggerPrint();
+      }
     }
 
     function restorePrintCharts(){
