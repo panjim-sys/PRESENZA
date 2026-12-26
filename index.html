@@ -1581,7 +1581,7 @@ function syncCutiBtns(source){
       renderCharts('dash',S.u&&S.u.role==='admin'?S.att:S.att.filter(a=>a.userId===S.u.id));
     }
 
-    function renderCharts(prefix,rows){
+    function renderCharts(prefix, rows, animate = true){
       if(!window.Chart)return;
       const lineEl=document.getElementById(prefix+'LineChart');
       const pieEl=document.getElementById(prefix+'PieChart');
@@ -1599,6 +1599,8 @@ function syncCutiBtns(source){
       const labels=dates.map(d=>fmtD(d).slice(0,5));
       const vals=dates.map(d=>dateMap[d]);
 
+      const animCfg = animate ? undefined : false;
+
       if(S.charts[prefix+'Line'])S.charts[prefix+'Line'].destroy();
       S.charts[prefix+'Line']=new Chart(lineEl,{
         type:'line',
@@ -1614,7 +1616,13 @@ function syncCutiBtns(source){
             pointRadius:3
           }]
         },
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+        options:{
+          animation: animCfg,
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{legend:{display:false}},
+          scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}
+        }
       });
 
       const pieLabels=['WFO','WFH','WFA','Dinas Luar','Izin','Sakit','Cuti','Alfa'];
@@ -1624,7 +1632,12 @@ function syncCutiBtns(source){
       S.charts[prefix+'Pie']=new Chart(pieEl,{
         type:'doughnut',
         data:{labels:pieLabels,datasets:[{data:pieData,backgroundColor:pieColors,borderWidth:1}]},
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}}
+        options:{
+          animation: animCfg,
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}
+        }
       });
     }
 
@@ -2144,24 +2157,52 @@ function delItem(kind, id) {
       call('apiSaveSettings',p).then(r=>{hideProfModal('setModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
     }
 
-function drawChartWithWhiteBg(chartInstance, canvasEl) {
-  if (!canvasEl) return '';
-  const w = canvasEl.width || canvasEl.clientWidth;
-  const h = canvasEl.height || canvasEl.clientHeight;
-  if (!w || !h) return '';
+function drawChartWithWhiteBg(chartInstance, canvasEl){
+      if(!canvasEl) return '';
+      const w = canvasEl.width || canvasEl.clientWidth;
+      const h = canvasEl.height || canvasEl.clientHeight;
+      if(!w || !h) return '';
 
-  let src = '';
-  if (chartInstance && typeof chartInstance.toBase64Image === 'function') {
-    src = chartInstance.toBase64Image('image/png', 1);
-  }
-  if (!src || src === 'data:,') {
-    try { src = canvasEl.toDataURL('image/png', 1.0); } catch (_) { return ''; }
-  }
-  return src;
-}
-      
-    function printReport(){
+      let src = '';
+      if(chartInstance && typeof chartInstance.toBase64Image === 'function'){
+        src = chartInstance.toBase64Image('image/png', 1);
+      }
+      if(!src || src === 'data:,'){
+        try{ src = canvasEl.toDataURL('image/png', 1.0); }catch(_){ return ''; }
+      }
+
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext('2d');
+      if(!ctx) return src;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const img = new Image();
+      img.src = src;
+      if(img.complete && img.naturalWidth){
+        ctx.drawImage(img, 0, 0, w, h);
+        return out.toDataURL('image/png', 1.0);
+      }
       try{
+        ctx.drawImage(canvasEl, 0, 0, w, h);
+        return out.toDataURL('image/png', 1.0);
+      }catch(_){
+        return src;
+      }
+    }
+      
+    async function printReport(){
+      try{
+        // Pastikan tab Laporan aktif & grafik ter-render tanpa animasi
+        if(document.getElementById('p-rep')?.classList.contains('d-none')){
+          go('rep');
+        }
+        renderCharts('rep', getFilteredRep(), false);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
         document.querySelectorAll('.print-chart-img').forEach(el=>el.remove());
         document.querySelectorAll('#p-rep canvas').forEach(cv=>{
           cv.classList.remove('print-hide-canvas');
@@ -2170,23 +2211,19 @@ function drawChartWithWhiteBg(chartInstance, canvasEl) {
 
         const chartsObj=(typeof S!=='undefined'&&S&&S.charts)?S.charts:{};
         const ids=['repLine','repPie'];
-        ids.forEach(k=>{
+        for(const k of ids){
           const ch=chartsObj[k];
           const cv=document.getElementById(k+'Chart');
-          if(!cv)return;
-          try{
-            const dataUrl = drawChartWithWhiteBg(ch, cv);
-            if(!dataUrl||dataUrl==='data:,')return;
-            const img=document.createElement('img');
-            img.src=dataUrl;
-            img.className='print-chart-img';
-            img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;background:#ffffff;page-break-inside:avoid;';
-            cv.classList.add('print-hide-canvas');
-            if(cv.parentNode) cv.parentNode.insertBefore(img,cv.nextSibling);
-          }catch(err){
-            console.warn('Gagal konversi grafik '+k+':',err);
-          }
-        });
+          if(!cv)continue;
+          const dataUrl = drawChartWithWhiteBg(ch, cv);
+          if(!dataUrl||dataUrl==='data:,')continue;
+          const img=document.createElement('img');
+          img.src=dataUrl;
+          img.className='print-chart-img';
+          img.style.cssText='width:100%;height:auto;max-height:220px;object-fit:contain;display:block;background:#ffffff;page-break-inside:avoid;';
+          cv.classList.add('print-hide-canvas');
+          if(cv.parentNode) cv.parentNode.insertBefore(img,cv.nextSibling);
+        }
       }catch(e){
         console.warn('printReport error:',e);
       }
