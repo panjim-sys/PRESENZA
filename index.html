@@ -1449,8 +1449,20 @@ function togglePw(inputId, iconId){
       if(btn) attTab('i', btn);
     }
 
+    const CUTI_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfjTzw-Q5ESR8HVnSfoHNEUxOdoJYehMFPSk1-I9TUosjzIoQ/viewform/viewform';
+
     function ajukanFormCuti(){
-      showMsg('Silakan isi form cuti terlebih dahulu, lalu centang "Sudah isi form cuti" untuk mengirim pengajuan.', 'info');
+      const rawUrl = String((S.st && S.st.cutiFormUrl) || CUTI_FORM_URL || '').trim();
+      if(!/^https?:\/\//i.test(rawUrl)){
+        return showMsg('URL form cuti belum diatur dengan valid.', 'error');
+      }
+      const a = document.createElement('a');
+      a.href = rawUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
 function syncCutiBtns(source){
