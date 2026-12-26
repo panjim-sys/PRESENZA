@@ -1287,7 +1287,7 @@ function togglePw(inputId, iconId){
         S.stStream=null;
       }
       if(document.getElementById('stMCamWrap'))stMCamWrap.classList.add('d-none');
-      if(document.getElementById('stMCapBtn'))stMCamBtn?.classList.add('d-none');
+      if(document.getElementById('stMCapBtn'))stMCapBtn.classList.add('d-none');
     }
     document.getElementById('stInputModal')?.addEventListener('hidden.bs.modal', stopStCam);
 
@@ -1550,7 +1550,16 @@ function syncCutiBtns(source){
       }
     }
 
-    function myToday(){return S.att.find(a=>a.userId===S.u.id&&a.date===S.today&&a.status!=='ALFA'&&a.checkIn);}
+    const normDate = d => String(d || '').slice(0, 10);
+    function myToday(){
+      if(!S.u) return null;
+      return S.att.find(a =>
+        String(a.userId) === String(S.u.id) &&
+        normDate(a.date) === normDate(S.today) &&
+        a.status !== 'ALFA' &&
+        a.checkIn
+      );
+    }
     function heroAction(){
       const rec=myToday();
       if(!rec){
