@@ -1228,22 +1228,46 @@
         showMsg(err.message || 'GPS wajib aktif untuk login.', 'error');
       }
     }
-    function doReg(e){e.preventDefault();call('apiRegister',{name:rName.value.trim(),username:rUser.value.trim(),email:rEmail.value.trim(),password:rPw.value,dir:rDir.value,pos:rPos.value,posDetail:rPosD.value.trim()}).then(r=>showMsg(r.message));}
-    function doReset(){const m=prompt('Email terdaftar:');if(m)call('apiResetPassword',m.trim()).then(r=>showMsg(r.message));}
-    function logout(){
-      S.u=null;
-      S.editTargetId=null;
-      S.stData={notes:'',photo:'',formDone:false};
-      pendingWaText='';
-      const form=document.getElementById('tabLogin');
-      const pwEl=document.getElementById('lPw');
-      const eyeEl=document.getElementById('lPwEye');
-      if(pwEl){pwEl.value='';pwEl.type='password';}
-      if(eyeEl){eyeEl.className='bi bi-eye';}
-      if(form&&!document.getElementById('lId')?.value)form.reset();
-      document.body.classList.remove('has-sidebar');
-      appShell.classList.add('d-none');
-      authView.classList.remove('d-none');
+    function doReg(e){
+      e.preventDefault();
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"], button:not([type])');
+      if(btn){ btn.disabled = true; btn.dataset.orig = btn.textContent; btn.textContent = 'Memproses...'; }
+      const resetBtn = () => { if(btn){ btn.disabled = false; btn.textContent = btn.dataset.orig || 'Buat Akun'; } };
+
+      call('apiRegister', {
+        name: rName.value.trim(),
+        username: rUser.value.trim(),
+        email: rEmail.value.trim(),
+        password: rPw.value,
+        dir: rDir.value,
+        pos: rPos.value,
+        posDetail: rPosD.value.trim()
+      }).then(r => {
+        resetBtn();
+        const ok = !!(r && r.ok);
+        showMsg((r && r.message) || (ok ? 'Akun berhasil dibuat.' : 'Pendaftaran gagal.'), ok ? 'success' : 'error');
+        if(!ok) return;
+
+        const regUser = rUser.value.trim();
+        const regEmail = rEmail.value.trim();
+        form.reset();
+        const pwEl = document.getElementById('rPw');
+        const eyeEl = document.getElementById('rPwEye');
+        if(pwEl) pwEl.type = 'password';
+        if(eyeEl) eyeEl.className = 'bi bi-eye';
+
+        const loginTabBtn = document.querySelector('[data-bs-target="#tabLogin"]');
+        if(loginTabBtn && window.bootstrap){
+          bootstrap.Tab.getOrCreateInstance(loginTabBtn).show();
+        }
+
+        const loginIdEl = document.getElementById('lId');
+        if(loginIdEl && !loginIdEl.value) loginIdEl.value = regUser || regEmail;
+      }).catch(err => {
+        resetBtn();
+        showMsg(err.message || 'Gagal mendaftar.', 'error');
+      });
     }
 
     function go(p){
