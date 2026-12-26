@@ -2135,18 +2135,18 @@ function delItem(kind, id) {
       call('apiSaveSettings',p).then(r=>{hideProfModal('setModal');showMsg(r.message,r.ok?'success':'error');if(r.ok)load();}).catch(err=>showMsg(err.message,'error'));
     }
 
-function drawChartWithWhiteBg(chartInstance, canvasEl){
-  if(!canvasEl) return '';
+function drawChartWithWhiteBg(chartInstance, canvasEl) {
+  if (!canvasEl) return '';
   const w = canvasEl.width || canvasEl.clientWidth;
   const h = canvasEl.height || canvasEl.clientHeight;
-  if(!w || !h) return '';
+  if (!w || !h) return '';
 
   let src = '';
-  if(chartInstance && typeof chartInstance.toBase64Image === 'function'){
+  if (chartInstance && typeof chartInstance.toBase64Image === 'function') {
     src = chartInstance.toBase64Image('image/png', 1);
   }
-  if(!src || src === 'data:,'){
-    try{ src = canvasEl.toDataURL('image/png', 1.0); }catch(_){ return ''; }
+  if (!src || src === 'data:,') {
+    try { src = canvasEl.toDataURL('image/png', 1.0); } catch (_) { return ''; }
   }
   return src;
 }
