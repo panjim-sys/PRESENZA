@@ -1104,7 +1104,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const S={u:null,st:{},users:[],att:[],req:[],today:'',gps:null,pwa:null,outModal:null,msgModal:null,detModal:null,stModal:null,stStream:null,stData:{notes:'',photo:'',formDone:false},profModals:{},tmpAvatar:'',tmpLogo:'',editTargetId:null,attMap:null,charts:{}};
-    const POS_LIST=['Manajer','Supervisor','Staff','Amil','Admin','Driver','Security'];
+    const POS_LIST=['Manajer','Supervisor','Staff','Driver','Security'];
     const DIR_LIST=['Direktorat HR','Direktorat Operasional','Direktorat Keuangan','Direktorat Program','Direktorat Marketing'];
     function fillOrgSelects(){
       const opt=(arr,ph)=>`<option value="">${ph}</option>`+arr.map(v=>`<option value="${v}">${v}</option>`).join('');
@@ -1146,6 +1146,19 @@
     function setTheme(t){document.body.setAttribute('data-theme',t);try{localStorage.setItem('prz_theme',t);}catch(_){}}
     try{const t=localStorage.getItem('prz_theme');if(t)setTheme(t);}catch(_){}
     try{const l=localStorage.getItem('prz_logo');if(l){S.st.logoUrl=l;applyBrandLogo();}}catch(_){}
+
+    function togglePw(inputId, iconId){
+      const el = document.getElementById(inputId);
+      const ic = document.getElementById(iconId);
+      if(!el) return;
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      if(ic) ic.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+    function toggleLoginPw(){
+      togglePw('lPw', 'lPwEye');
+    }
+
     function tick(){
       const d=new Date();
       const hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(/\./g,':');
@@ -2082,7 +2095,9 @@ function delItem(kind, id) {
     function fillEditForm(u){
       eName.value=u.name||'';eEmail.value=u.email||'';eUser.value=u.username||'';
       eNik.value=u.nik||'';ePosD.value=u.posDetail||'';
-      eDir.value=u.dir||'';ePos.value=u.pos||'';
+      eDir.value=u.dir||'';
+      const rawPos = String(u.pos || '').trim();
+      ePos.value = /^(admin|amil)$/i.test(rawPos) ? '' : rawPos;
       eJoin.value=u.joinDate||'';eMar.value=u.marital||'Belum Menikah';eCh.value=u.children||0;
       S.tmpAvatar='';eAvatarFile.value='';
 
@@ -2178,7 +2193,8 @@ function delItem(kind, id) {
 
       eName.value=S.u.name||'';eEmail.value=S.u.email||'';eUser.value=S.u.username||'';
       eNik.value=S.u.nik||'';ePosD.value=S.u.posDetail||'';
-      eDir.value=S.u.dir||'';ePos.value=S.u.pos||'';
+      const rawSelfPos = String(S.u.pos || '').trim();
+      eDir.value=S.u.dir||'';ePos.value=/^(admin|amil)$/i.test(rawSelfPos)?'':rawSelfPos;
       eJoin.value=S.u.joinDate||'';eMar.value=S.u.marital||'Belum Menikah';eCh.value=S.u.children||0;
       S.tmpAvatar='';eAvatarFile.value='';
 
