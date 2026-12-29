@@ -1,4 +1,4 @@
-const CACHE_NAME = 'presenza-pwa-v2';
+const CACHE_NAME = 'presenza-pwa-v2.1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
