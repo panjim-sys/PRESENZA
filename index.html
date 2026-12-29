@@ -354,6 +354,22 @@
     page-break-inside: avoid !important;
   }
 }
+
+.app-loader{
+  position:fixed;
+  top:0;right:0;bottom:0;left:0;
+  width:100vw;
+  height:100dvh;
+  z-index:2000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(15,23,42,.38);
+  backdrop-filter:blur(4px);
+  padding:20px;
+}
+.app-loader.d-none{display:none!important;}
+
   </style>
 </head>
 <body data-theme="red">
@@ -1101,13 +1117,13 @@
   </div>
 
 <!-- OVERLAY LOADING APLIKASI -->
-  <div id="appLoader" class="d-none align-items-center justify-content-center" style="position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.38);backdrop-filter:blur(4px);padding:20px">
-    <div class="card-ui p-4 text-center shadow-lg" style="width:100%;max-width:300px;border-radius:20px">
-      <div class="spinner-border text-b mb-3" role="status" style="width:2.2rem;height:2.2rem"></div>
-      <div class="fw-bold small" id="appLoaderTitle">Sedang memuat aplikasi...</div>
-      <div class="text-muted mt-1" style="font-size:.74rem" id="appLoaderSub">Menyiapkan data PRESENZA</div>
-    </div>
+  <div id="appLoader" class="app-loader d-none" role="status" aria-live="polite">
+  <div class="card-ui p-4 text-center shadow-lg" style="width:100%;max-width:300px;border-radius:20px">
+    <div class="spinner-border text-b mb-3" style="width:2.2rem;height:2.2rem"></div>
+    <div class="fw-bold small" id="appLoaderTitle">Sedang memuat aplikasi...</div>
+    <div class="text-muted mt-1" style="font-size:.74rem" id="appLoaderSub">Menyiapkan data PRESENZA</div>
   </div>
+</div>
 
   <!-- SCRIPT -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -1371,6 +1387,23 @@ window.addEventListener('load', restoreSessionOnLoad);
       }).catch(err => {
         resetBtn();
         showMsg(err.message || 'Gagal mendaftar.', 'error');
+      });
+    }
+
+function doReset(){
+      const idEl = document.getElementById('lId');
+      const loginId = (idEl ? idEl.value : '').trim();
+      if(!loginId){
+        return showMsg('Masukkan username atau email Anda di kolom login terlebih dahulu.', 'info');
+      }
+      call('apiResetPassword', loginId).then(r=>{
+        const ok = !!(r && r.ok);
+        showMsg(
+          (r && r.message) || (ok ? 'Instruksi reset kata sandi telah dikirim.' : 'Gagal memproses reset kata sandi.'),
+          ok ? 'success' : 'error'
+        );
+      }).catch(err=>{
+        showMsg(err.message || 'Gagal menghubungi server.', 'error');
       });
     }
 
