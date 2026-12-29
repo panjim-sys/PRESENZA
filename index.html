@@ -1938,17 +1938,51 @@ function syncCutiBtns(source){
 function delItem(kind, id) {
   if (!S.u || S.u.role !== 'admin') return;
   if (!id) return showMsg('ID data tidak valid.', 'error');
-  const fn = kind === 'req' ? 'apiDeleteRequest' : 'apiDeleteAttendance';
+
+  const isReq = kind === 'req';
+  const fn = isReq ? 'apiDeleteRequest' : 'apiDeleteAttendance';
+
+  // Simpan cadangan jika server ternyata gagal
+  const prevAtt = S.att.slice();
+  const prevReq = S.req.slice();
+
+  // Langsung hapus dari tampilan & tutup modal (Optimistic UI)
+  if (isReq) {
+    S.req = S.req.filter(x => String(x.id) !== String(id));
+  } else {
+    S.att = S.att.filter(x => String(x.id) !== String(id));
+  }
+  if (S.detModal) S.detModal.hide();
+  drawDash();
+  drawAtt();
+  drawRep();
+
+  // Kirim perintah hapus ke Google Apps Script di latar belakang
   call(fn, id)
     .then(r => {
       const ok = !!(r && r.ok);
-      showMsg((r && r.message) || (ok ? 'Data dihapus.' : 'Gagal menghapus data.'), ok ? 'success' : 'error');
       if (ok) {
-        if (S.detModal) S.detModal.hide();
-        load();
+        showMsg((r && r.message) || 'Data dihapus.', 'success');
+        load(); // sinkronisasi akhir diam-diam
+      } else {
+        // Kembalikan data jika gagal di server
+        S.att = prevAtt;
+        S.req = prevReq;
+        drawDash();
+        drawAtt();
+        drawRep();
+        showMsg((r && r.message) || 'Gagal menghapus data.', 'error');
       }
     })
-    .catch(err => showMsg(err.message || 'Gagal menghubungi server.', 'error'));
+    .catch(err => {
+      // Kembalikan data jika jaringan error
+      S.att = prevAtt;
+      S.req = prevReq;
+      drawDash();
+      drawAtt();
+      drawRep();
+      showMsg(err.message || 'Gagal menghubungi server.', 'error');
+    });
 }
 
     function reqSend(e,type){
