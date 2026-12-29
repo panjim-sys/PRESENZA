@@ -1207,7 +1207,55 @@
     function checkGpsOnLoad(){
       fetchGpsOnce(false).catch(()=>{});
     }
-    window.addEventListener('load', checkGpsOnLoad);
+
+    function restoreSessionOnLoad(){
+  const savedUser = readSession();
+  if(!savedUser){
+    fetchGpsOnce(false).catch(()=>{});
+    return;
+  }
+
+  S.u = savedUser;
+  authView.classList.add('d-none');
+  appShell.classList.remove('d-none');
+  document.body.classList.add('has-sidebar');
+  go('dash');
+  init();
+
+  // GPS dicoba diam-diam agar tidak mengganggu tampilan Dashboard saat F5
+  fetchGpsOnce(true).catch(()=>{});
+
+  // Validasi sesi & sinkronisasi data terbaru dari Google Apps Script
+  call('apiBootstrap', S.u.id, repS.value, repE.value).then(r=>{
+    if(!r || r.ok === false){
+      logout();
+      showMsg((r && r.message) || 'Sesi berakhir, silakan masuk kembali.', 'error');
+      return;
+    }
+    S.st = r.settings || {};
+    S.users = r.users || [];
+    S.att = r.attendance || [];
+    S.req = r.requests || [];
+    S.today = r.today;
+    if(r.currentUser){
+      if(r.currentUser.active === false){
+        logout();
+        showMsg('Akun Anda nonaktif.', 'error');
+        return;
+      }
+      S.u = r.currentUser;
+      saveSession(S.u);
+    }
+    drawDash();
+    drawAtt();
+    drawRep();
+    drawProf();
+  }).catch(()=>{
+    // Biarkan tampilan dashboard tetap terbuka bila jaringan sedang fluktuatif
+  });
+}
+
+window.addEventListener('load', restoreSessionOnLoad);
 
     async function doLogin(e){
       e.preventDefault();
@@ -1230,12 +1278,14 @@
         resetBtn();
         if(!r || !r.ok) return showMsg((r && r.message) || 'Login gagal.', 'error');
         S.u = r.user;
+        saveSession(S.u);
         if(pwEl) pwEl.value = '';
         authView.classList.add('d-none');
         appShell.classList.remove('d-none');
         document.body.classList.add('has-sidebar');
         init();
         load();
+        if(r.currentUser){ S.u=r.currentUser; saveSession(S.u); }
       }catch(err){
         resetBtn();
         showMsg(err.message || 'GPS wajib aktif untuk login.', 'error');
@@ -1285,6 +1335,7 @@
 
 function logout(){
   try{
+    clearSession();
     S.u = null;
     S.editTargetId = null;
     S.stData = { notes:'', photo:'', formDone:false };
@@ -2176,6 +2227,48 @@ function delItem(kind, id) {
       setLogo(document.getElementById('sbLogoWrap'),32);
       setLogo(document.getElementById('tbLogoWrap'),26);
     }
+
+const SESSION_KEY = 'prz_session_v1';
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
+
+function saveSession(user){
+  if(!user || !user.id) return;
+  try{
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      ts: Date.now(),
+      user: {
+        id: user.id,
+        username: user.username || '',
+        name: user.name || '',
+        role: user.role || 'amil',
+        pos: user.pos || '',
+        posDetail: user.posDetail || '',
+        dir: user.dir || ''
+      }
+    }));
+  }catch(_){}
+}
+
+function readSession(){
+  try{
+    const raw = localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    const data = JSON.parse(raw);
+    if(!data || !data.user || !data.user.id || !data.ts) return null;
+    if(Date.now() - Number(data.ts) > SESSION_MAX_AGE_MS){
+      clearSession();
+      return null;
+    }
+    return data.user;
+  }catch(_){
+    return null;
+  }
+}
+
+function clearSession(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(_){}
+}
+
     function drawProf(){
       const isAdm=S.u.role==='admin';
       profRoleBadge.textContent=isAdm?'Admin':'Amil';
