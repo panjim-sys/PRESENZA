@@ -1100,6 +1100,15 @@
     </div>
   </div>
 
+<!-- OVERLAY LOADING APLIKASI -->
+  <div id="appLoader" class="d-none align-items-center justify-content-center" style="position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.38);backdrop-filter:blur(4px);padding:20px">
+    <div class="card-ui p-4 text-center shadow-lg" style="width:100%;max-width:300px;border-radius:20px">
+      <div class="spinner-border text-b mb-3" role="status" style="width:2.2rem;height:2.2rem"></div>
+      <div class="fw-bold small" id="appLoaderTitle">Sedang memuat aplikasi...</div>
+      <div class="text-muted mt-1" style="font-size:.74rem" id="appLoaderSub">Menyiapkan data PRESENZA</div>
+    </div>
+  </div>
+
   <!-- SCRIPT -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
@@ -1159,6 +1168,16 @@
       togglePw('lPw', 'lPwEye');
     }
 
+function setAppLoading(show, title = 'Sedang memuat aplikasi...', sub = 'Menyiapkan data PRESENZA') {
+  const el = document.getElementById('appLoader');
+  if (!el) return;
+  const t = document.getElementById('appLoaderTitle');
+  const s = document.getElementById('appLoaderSub');
+  if (t) t.textContent = title;
+  if (s) s.textContent = sub;
+  el.classList.toggle('d-none', !show);
+}
+
     function tick(){
       const d=new Date();
       const hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(/\./g,':');
@@ -1179,6 +1198,22 @@
     if('serviceWorker' in navigator){
       window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
     }
+
+function installApp() {
+  if (S.pwa) {
+    S.pwa.prompt();
+    S.pwa.userChoice.finally(() => { S.pwa = null; });
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showMsg(
+    isIos
+      ? 'Di iPhone/Safari: ketuk ikon Share (kotak panah atas) lalu pilih "Add to Home Screen".'
+      : 'Buka menu browser (⋮) lalu pilih "Install app" atau "Add to Home screen".',
+    'info'
+  );
+}
+
     function fetchGpsOnce(silent = false){
       return new Promise((resolve, reject) => {
         if(!navigator.geolocation){
@@ -1226,8 +1261,10 @@
   fetchGpsOnce(true).catch(()=>{});
 
   // Validasi sesi & sinkronisasi data terbaru dari Google Apps Script
+  setAppLoading(true, 'Sedang memuat aplikasi...', 'Menyinkronkan sesi');
   call('apiBootstrap', S.u.id, repS.value, repE.value).then(r=>{
     if(!r || r.ok === false){
+      setAppLoading(false);
       logout();
       showMsg((r && r.message) || 'Sesi berakhir, silakan masuk kembali.', 'error');
       return;
@@ -1239,6 +1276,7 @@
     S.today = r.today;
     if(r.currentUser){
       if(r.currentUser.active === false){
+        setAppLoading(false);
         logout();
         showMsg('Akun Anda nonaktif.', 'error');
         return;
@@ -1250,7 +1288,9 @@
     drawAtt();
     drawRep();
     drawProf();
+    setAppLoading(false);
   }).catch(()=>{
+    setAppLoading(false);
     // Biarkan tampilan dashboard tetap terbuka bila jaringan sedang fluktuatif
   });
 }
@@ -1284,6 +1324,7 @@ window.addEventListener('load', restoreSessionOnLoad);
         appShell.classList.remove('d-none');
         document.body.classList.add('has-sidebar');
         init();
+        setAppLoading(true, 'Sedang memuat aplikasi...', 'Menyiapkan data PRESENZA');
         load();
         if(r.currentUser){ S.u=r.currentUser; saveSession(S.u); }
       }catch(err){
@@ -1644,14 +1685,21 @@ function syncCutiBtns(source){
 }
 
     function load(){
-      if(!S.u)return;
-      call('apiBootstrap',S.u.id,repS.value,repE.value).then(r=>{
-        if (!r || r.ok === false) return showMsg((r && r.message) || 'Gagal memuat data.', 'error');
-        S.st=r.settings||{};S.users=r.users||[];S.att=r.attendance||[];S.req=r.requests||[];S.today=r.today;
-        if(r.currentUser)S.u=r.currentUser;
-        drawDash();drawAtt();drawRep();drawProf();
-      }).catch(err=>showMsg('Gagal memuat data: '+err.message,'error'));
-    }
+  if(!S.u){
+    setAppLoading(false);
+    return;
+  }
+  call('apiBootstrap',S.u.id,repS.value,repE.value).then(r=>{
+    setAppLoading(false);
+    if (!r || r.ok === false) return showMsg((r && r.message) || 'Gagal memuat data.', 'error');
+    S.st=r.settings||{};S.users=r.users||[];S.att=r.attendance||[];S.req=r.requests||[];S.today=r.today;
+    if(r.currentUser)S.u=r.currentUser;
+    drawDash();drawAtt();drawRep();drawProf();
+  }).catch(err=>{
+    setAppLoading(false);
+    showMsg('Gagal memuat data: '+err.message,'error');
+  });
+}
 
     function drawDash(){
       if(document.getElementById('sbOrg'))sbOrg.textContent=S.st.orgName||'Mizan Amanah';
